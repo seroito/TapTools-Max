@@ -1879,3 +1879,56 @@ The help patchers and reference pages are the old ones from the history; links t
 | `tap.ascii` | new abstraction (the external's source was never in the repository; help from the BackwardsCompatibilityLib, parent of 2955894; maxref, parent of efa14ab) | ✅ `patchers/tap.ascii.maxpat` built on Max's `atoi` / `itoa`, as the old reference page itself describes it. Same interface: one inlet, converted output + dumpout (unused); mode `atoi` (default) / `itoa` by attribute (`@mode itoa`), by argument (`1` or `itoa`) or by a `mode` message. Help: the electrotap.com menu and its launch_browser message removed (dead site); `help/ttblue_icon.bmp` restored for the help's picture (also used by tap.filecontainer's help). Wants an open-in-Max check. |
 | `tap.atoi`, `tap.itoa` | abstractions, BackwardsCompatibilityLib, parent of 2955894 | ✅ restored unchanged in `patchers/` (each wraps `tap.ascii`; `tap.itoa` as `tap.ascii 1`). Help: the old `tap.itoa` help (a bpatcher showing the tap.ascii help), its bpatcher name fixed from `tap.ascii.help` to `tap.ascii.maxhelp`; `tap.atoi` had none and gets the same. Wants an open-in-Max check. |
 | `tap.fft-list~` | old name (TapTools 1.x) of `tap.fft.list~` | ✅ mapped to `tap.fft.list~` in `init/taptools-objectmappings.txt` (Max's own `objectfile` mechanism); same interface (two signal inlets, list outlet + dumpout, FFT size argument), so no code. |
+
+### 10.1 Other help and reference fixes (this fork)
+
+- `help/tap.badge.maxpat`, the shared header of 87 help patchers: the hidden link to
+  http://74objects.com/ (no answer any more) is removed (ubutton, `b 1`, `launch_browser` message).
+  Its logo `help/74objects-logo128.png` had been deleted with the legacy tree in b62bba8, so the
+  badge was empty; restored unchanged.
+- "DSP" repaired where a 2013 find-and-replace had put
+  `../../../../../Jamoma/Core/DSP/library/build/JamomaDSP.dylib`: `help/tap.fft.normalize~.maxhelp`,
+  `help/tap.radians~.maxhelp`, `docs/tap.count~.maxref.xml`, `docs/tap.fft.normalize~.maxref.xml`
+  (and the restored tap.decibels~ files).
+- Not changed: links to jamoma.org and dspguide.com (alive); the paper URL
+  `cnmat.cnmat.berkeley.edu/~ali/...` in tap.jit.ali's help and reference page (no answer; plain
+  citation text, not a clickable link); the see-also entry `tap.pack` in tap.typecheck~'s reference
+  page (no such object).
+
+### 10.2 To test in Max 9 (Windows first, then macOS)
+
+Package = this repository folder (`help`, `docs`, `patchers`, `init`, ...) plus the externals from
+the Build workflow artifacts. Nothing here has been opened in Max yet; the ported objects pass their
+unit tests on Linux only.
+
+1. Each restored object's help opens without errors in the Max console and does what it shows:
+   tap.colorspace, tap.decibels~, tap.typecheck~, tap.typecheck, tap.loadbang, tap.ascii,
+   tap.atoi, tap.itoa.
+2. tap.colorspace: `rgb2hsl` and `hsl2rgb` (the modes the old patchers use) give the expected
+   values; `hsv2rgb` across the whole hue range (it was broken before).
+3. tap.decibels~: amp2db / db2amp at signal rate and with floats; a mode number as argument.
+4. tap.typecheck~: the signal passes through; bang, int, float, symbol, "symbol + args" and lists
+   come out of the right outlets.
+5. tap.ascii: `tap.ascii`, `tap.ascii 1`, `tap.ascii @mode itoa` and the help's mode menu.
+6. The help of tap.atoi and tap.itoa shows the tap.ascii help inside its bpatcher.
+7. A patcher with `tap.fft-list~ 512` loads it as tap.fft.list~ (mapping in `init/`).
+8. Any help patcher: the badge shows the 74objects logo at the top left; clicking it does nothing.
+9. Old patchers from the user's projects that use these objects load without "no such object".
+
+### 10.3 Still missing for the old patchers (inventory 2026-12-02)
+
+Object boxes in the user's old project folder (test copies excluded) whose name the fork does not
+provide:
+
+| Object | Boxes (files) | Where used | Found | Possible way |
+|---|---|---|---|---|
+| `tap.path` | 44 (22) | IPOMEA Kromo client/server consoles | external, deleted in dba5251 (Mac-only path code) | replace in the patchers with Max's own path handling (`absolutepath`, `relativepath`, `conformpath`); no port |
+| `tap.scale~` | 8 (8) | IPOMEA_old test patchers | external, deleted in b795e9a (Max has `scale~`) | map to `scale~` if the arguments match (inlow inhigh outlow outhigh, same order), else port |
+| `tap.filterbank~` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction around `fffb~`, BackwardsCompatibilityLib, parent of 2955894 | restore unchanged |
+| `tap.limiter~` | 4 (4) | IPOMEA_old impuls tests | abstraction (needs tap.autothru~, tap.split~, tap.typecheck~: all present), parent of 2955894 | restore unchanged |
+| `tap.jit.motion2` | 8 (8) | `objectstotest` | abstraction, parent of b62bba8; needs `tap.smooth` and `tap.thru` (abstractions, same commit, also missing) and tap.jit.sum (present) | restore the three |
+| `tap.xml.sax` | 3 (3) | unheard OSC control patchers | abstraction around `mxj tap_xml_sax` (Java class, deleted in b1d37f4) | restore abstraction + class if Java (mxj) still runs in Max 9, else replace with `dict` / js |
+| `tap.applescript` | 2 (2) | IPOMEA_old colour tests | external, deleted in 5614815; AppleScript is macOS only | none on Windows |
+
+Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
+
