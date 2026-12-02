@@ -166,7 +166,7 @@ now that Jamoma is also dormant:
 
 | Old TapTools object | Was replaced by | Repatriate? |
 |---------------------|-----------------|-------------|
-| `tap.colorspace` | `j.unit` (Jamoma) | ⚠️ Jamoma dormant — candidate to bring back |
+| `tap.colorspace` | `j.unit` (Jamoma) | ✅ restored in this fork (§10) |
 | `tap.decibels~` | `atodb~`/`dbtoa~` (native) or `j.unit~` | native covers it |
 | `tap.onepole~` / `twopole~` / `fourpole~` | `tap.filter~` | ✅ `tap.filter~` now built (unified multimode biquad — see §7); `tap.fourpole~` also stands alone |
 | `tap.average~` | `average~` (native) | native covers it |
@@ -1851,3 +1851,25 @@ Remaining (ongoing, now cross-repo — DSP lands in `tap/taptools`, then bump th
 here): lift the remaining simple inline-DSP objects' math into kernel headers opportunistically as
 they're touched. Control/utility and Jitter objects never move — they are Max message-logic, not
 kernel material.
+
+## 10. Legacy objects restored for old patchers (this fork, 2026-12)
+
+Old patchers (Max 4 era, TapTools 1.x/2.x) still use objects that were deleted from this repository
+in October/November 2014 (commits 1d12788 tap.colorspace, f29e81d tap.decibels~, 565cc8c
+tap.loadbang, 06b8e26 tap.typecheck/tap.typecheck~, 2955894 the BackwardsCompatibilityLib with
+tap.atoi/tap.itoa). They come back here, in the fork only (not proposed upstream), with their old
+names and interfaces so that old patchers load unchanged:
+
+- objects whose source is in the history are ported from it (Min wrapper, same interface);
+- objects that were abstractions come back as the same abstractions;
+- `tap.ascii`, whose external source was never in the repository, becomes an abstraction.
+
+They stay self-contained in their wrappers (no kernel header): they are Max message logic or a few
+lines of unit math, not kernel material (see the end of §7), and they belong to this fork only.
+The help patchers and reference pages are the old ones from the history; links to dead sites
+(electrotap.com, now a parked domain) are removed.
+
+| Object | From | State |
+|---|---|---|
+| `tap.colorspace` | source, parent of 1d12788 | ✅ ported; 4 min-api scenarios; old help + maxref. Behaviour as before, except two places where the original could not work: `hsv2rgb` indexed its table with the hue in degrees (read outside the table from hue 11 on; now sector = hue / 60), and a hand-made `cbrt()` read 16-bit constants as a double (now `std::cbrt`). Kept: `rgb2lab` reads the red component for all three inputs; `rgb2retinalcone` / `retinalcone2rgb` output the intermediate XYZ vector. Wants an open-in-Max check. |
+
