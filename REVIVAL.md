@@ -167,7 +167,7 @@ now that Jamoma is also dormant:
 | Old TapTools object | Was replaced by | Repatriate? |
 |---------------------|-----------------|-------------|
 | `tap.colorspace` | `j.unit` (Jamoma) | ✅ restored in this fork (§10) |
-| `tap.decibels~` | `atodb~`/`dbtoa~` (native) or `j.unit~` | native covers it |
+| `tap.decibels~` | `atodb~`/`dbtoa~` (native) or `j.unit~` | ✅ restored in this fork (§10): old patchers use it |
 | `tap.onepole~` / `twopole~` / `fourpole~` | `tap.filter~` | ✅ `tap.filter~` now built (unified multimode biquad — see §7); `tap.fourpole~` also stands alone |
 | `tap.average~` | `average~` (native) | native covers it |
 | `tap.degrade~` | `degrade~` (native) | native covers it |
@@ -1872,4 +1872,4 @@ The help patchers and reference pages are the old ones from the history; links t
 | Object | From | State |
 |---|---|---|
 | `tap.colorspace` | source, parent of 1d12788 | ✅ ported; 4 min-api scenarios; old help + maxref. Behaviour as before, except two places where the original could not work: `hsv2rgb` indexed its table with the hue in degrees (read outside the table from hue 11 on; now sector = hue / 60), and a hand-made `cbrt()` read 16-bit constants as a double (now `std::cbrt`). Kept: `rgb2lab` reads the red component for all three inputs; `rgb2retinalcone` / `retinalcone2rgb` output the intermediate XYZ vector. Wants an open-in-Max check. |
-
+| `tap.decibels~` | source, parent of f29e81d (formulas: `source/ttblue/tt_audio_base.h`, same commit) | ✅ ported; 2 min-api scenarios; old help + maxref (a 2013 find-and-replace had turned "DSP chain" into a library path; repaired). Same 8 modes, TapTools 1.x mode numbers accepted as argument and as mode value; amp2db of 0 stays -inf as before. Wants an open-in-Max check. |
