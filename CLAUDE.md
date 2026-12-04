@@ -198,6 +198,20 @@ here. All TapTools work for them happens in this repository.
 - **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
   lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
   the old patchers are never changed from here (replacing objects inside them is oldbus work).
+- **Patch tools:** `scripts/legacy-inventory/patch_tools.py` — `objects FILE...` (object classes in a
+  patcher), `wiring FILE [--name NAME]` (patch cords, JSON and Max 4 patchers), `strip-electrotap SRC
+  DST` (old help without the dead electrotap.com menu). Old files come from the git history
+  (`git show <commit>^:<path>`); REVIVAL §10 names the commit for each object.
+- **Building and testing on this Linux machine** (no Max, so externals compile but do not link):
+  `cmake -S . -B <scratch>/build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`; wrapper tests with
+  `ninja -C <scratch>/build tap.NAME_test` and `./tests/tap.NAME_test` (GCC + mock kernel); an object
+  compiles with `ninja -C <scratch>/build source/projects/tap.NAME/CMakeFiles/tap.NAME.dir/tap.NAME.cpp.o`.
+  The CI style versions are not installed system-wide: `python3 -m venv <scratch>/venv &&
+  <scratch>/venv/bin/pip install clang-format==18.1.3 clang-tidy==18.1.8`, then `clang-format -i`
+  and `clang-tidy -p <scratch>/build -header-filter='.*/source/projects/.*' <file>` as in
+  `.github/workflows/style.yml`. The mock kernel has no Jitter and no path functions: keep such
+  logic in a Max-free header and test that (see tap.jit.sum, tap.path). Windows-only code first
+  compiles in CI.
 - **Testing:** the user tests in Max 9 on Windows first, then macOS, with the externals from the
   fork's Build workflow artifacts. The user copies the package into Max's `Packages` folder by hand;
   only give the steps. "Builds" or "passes unit tests" is not "works in Max".
