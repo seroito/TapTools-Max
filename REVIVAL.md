@@ -1902,8 +1902,8 @@ The help patchers and reference pages are the old ones from the history; links t
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
-Package = this repository folder (`help`, `docs`, `patchers`, `init`, ...) plus the externals from
-the Build workflow artifacts. Nothing here has been opened in Max yet; the ported objects pass their
+Package = this repository folder (`help`, `docs`, `patchers`, `init`, `java-classes`, ...) plus the
+externals from the Build workflow artifacts. Nothing here has been opened in Max yet; the ported objects pass their
 unit tests on Linux only.
 
 1. Each restored object's help opens without errors in the Max console and does what it shows:
@@ -1919,21 +1919,44 @@ unit tests on Linux only.
 7. A patcher with `tap.fft-list~ 512` loads it as tap.fft.list~ (mapping in `init/`).
 8. Any help patcher: the badge shows the 74objects logo at the top left; clicking it does nothing.
 9. Old patchers from the user's projects that use these objects load without "no such object".
+10. Restored 2026-12-04, each help opens without errors and does what it shows:
+    tap.filterbank~, tap.limiter~, tap.smooth, tap.thru, tap.xml.sax.
+11. tap.limiter~: louder input comes out no louder than the threshold (dB); with a key signal in
+    the right inlet the gain follows the key instead (uses tap.typecheck~, tap.autothru~, tap.split~).
+12. tap.xml.sax: `mxj tap_xml_sax` loads without a Java error in the Max console (if it fails, the
+    console message says why, e.g. no Java found). Then `open tap.xml.test.xml` + `process` prints
+    elements and attributes.
+13. A patcher with `tap.scale~ 0.18 0.92 0. 1.` loads it as `scale~` with the same four arguments.
 
-### 10.3 Still missing for the old patchers (inventory 2026-12-02)
+### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
-Object boxes in the user's old project folder (test copies excluded) whose name the fork does not
-provide:
+Object boxes in the user's old project folder (test copies excluded) whose name the fork did not
+provide on 2026-12-02. Recheck with `scripts/legacy-inventory/tap_inventory.py` (see CLAUDE.md,
+"This fork").
 
-| Object | Boxes (files) | Where used | Found | Possible way |
+| Object | Boxes (files) | Where used | Found | State |
 |---|---|---|---|---|
-| `tap.path` | 44 (22) | IPOMEA Kromo client/server consoles | external, deleted in dba5251 (Mac-only path code) | replace in the patchers with Max's own path handling (`absolutepath`, `relativepath`, `conformpath`); no port |
-| `tap.scale~` | 8 (8) | IPOMEA_old test patchers | external, deleted in b795e9a (Max has `scale~`) | map to `scale~` if the arguments match (inlow inhigh outlow outhigh, same order), else port |
-| `tap.filterbank~` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction around `fffb~`, BackwardsCompatibilityLib, parent of 2955894 | restore unchanged |
-| `tap.limiter~` | 4 (4) | IPOMEA_old impuls tests | abstraction (needs tap.autothru~, tap.split~, tap.typecheck~: all present), parent of 2955894 | restore unchanged |
-| `tap.jit.motion2` | 8 (8) | `objectstotest` | abstraction, parent of b62bba8; needs `tap.smooth` and `tap.thru` (abstractions, same commit, also missing) and tap.jit.sum (present) | restore the three |
-| `tap.xml.sax` | 3 (3) | unheard OSC control patchers | abstraction around `mxj tap_xml_sax` (Java class, deleted in b1d37f4) | restore abstraction + class if Java (mxj) still runs in Max 9, else replace with `dict` / js |
+| `tap.scale~` | 8 (8) | IPOMEA_old test patchers | external, deleted in b795e9a (Max has `scale~`) | ✅ mapped to `scale~` (2026-12-04, table above) |
+| `tap.filterbank~` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction around `fffb~`, BackwardsCompatibilityLib, parent of 2955894 | ✅ restored (2026-12-04) |
+| `tap.limiter~` | 4 (4) | IPOMEA_old impuls tests | abstraction, parent of 2955894 | ✅ restored (2026-12-04) |
+| `tap.xml.sax` | 3 (3) | unheard OSC control patchers | abstraction around `mxj tap_xml_sax`, deleted in b1d37f4 | ✅ restored with its Java classes (2026-12-04); needs Java for mxj |
+| `tap.jit.motion2` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction, parent of b62bba8 | ⏸ waits for the user's decision, see below; `tap.smooth` and `tap.thru`, which it needs, are restored |
+| `tap.path` | 44 (22) | IPOMEA Kromo client/server consoles | external, deleted in dba5251 (Mac-only path code) | open: replace in the patchers with Max's own path handling (`absolutepath`, `relativepath`, `conformpath`); oldbus work, no port |
 | `tap.applescript` | 2 (2) | IPOMEA_old colour tests | external, deleted in 5614815; AppleScript is macOS only | none on Windows |
+
+**`tap.jit.motion2` and `tap.jit.sum` (found 2026-12-04).** The abstraction sends its frame
+difference into `tap.jit.sum` and expects the original's output: for a char matrix,
+`quantity <share of non-zero cells, 0..1>` and `location <x> <y>` (mean position of the non-zero
+cells, 0..1), sorted with `route quantity location`. Both old sources (`source/tap.jit.sum`, parent
+of b62bba8, and `implementations/MaxMSP/tap.jit.sum`, 2013) do that. The 2026 port
+(`source/projects/tap.jit.sum`, bf5a7cf) outputs the plain sum of all cell values instead, although
+its own help and reference page (taken over unchanged) still show `quantity` / `location`. So
+`tap.jit.motion2` would load but give no motion values with the current `tap.jit.sum`. Ways:
+(a) make `tap.jit.sum` faithful again (quantity/location for char matrices, as its help shows);
+(b) restore `tap.jit.motion2` anyway, the old boxes are unconnected test boxes. Its help also uses
+`tap.jit.grayscale` (abstraction, parent of b62bba8, not restored) and `tap.jit.source` (an external
+without source anywhere in the history; its help was deleted in 572202b, 2013), so the help's demo
+would need a replacement source such as `jit.grab` or `jit.movie`.
 
 Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
 
