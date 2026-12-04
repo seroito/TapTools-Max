@@ -34,9 +34,15 @@ def load(path):
     return 'json', json.loads(data.decode('utf-8', 'replace'))['patcher']
 
 
+def box_text(box):
+    """The box text; some Max 5/6 patchers store it as a list of atoms."""
+    t = box.get('text') or ''
+    return ' '.join(map(str, t)) if isinstance(t, list) else str(t)
+
+
 def label(box):
     cls = box.get('maxclass', '?')
-    text = box.get('text') or box.get('name') or ''
+    text = box_text(box) or box.get('name') or ''
     return f'{cls}: {text[:70]}' if cls in ('newobj', 'message', 'comment', 'bpatcher') else f'[{cls}] {text[:40]}'
 
 
@@ -44,7 +50,7 @@ def json_objects(p, out):
     for e in p.get('boxes', []):
         b = e['box']
         if b.get('maxclass') == 'newobj':
-            t = b.get('text', '').split()
+            t = box_text(b).split()
             if t:
                 out[t[0]] += 1
         elif b.get('maxclass') not in ('comment', 'message', 'inlet', 'outlet', 'panel'):
@@ -59,12 +65,12 @@ def json_wiring(p, name, path='', out=None):
     for e in p.get('lines', []):
         s, d = e['patchline']['source'], e['patchline']['destination']
         bs, bd = boxes.get(s[0], {}), boxes.get(d[0], {})
-        if name and not any((b.get('text') or '').startswith(name) for b in (bs, bd)):
+        if name and not any(box_text(b).startswith(name) for b in (bs, bd)):
             continue
         out.append(f'{path}{label(bs)} [{s[1]}] -> {label(bd)} [{d[1]}]')
     for b in boxes.values():
         if 'patcher' in b:
-            json_wiring(b['patcher'], name, path + (b.get('text') or 'p') + '/ ', out)
+            json_wiring(b['patcher'], name, path + (box_text(b) or 'p') + '/ ', out)
     return out
 
 
