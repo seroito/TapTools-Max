@@ -176,3 +176,27 @@ own `*.maxtest.maxpat` patchers in `runtime-tests/patchers/` (generate starters 
 in Max and assert on actual behavior via `test.assert`/`test.sample~`/`test.terminate`, automatable
 over OSC with the bundled Ruby runner. It requires a **licensed Max install**, so it's a local on-Mac
 gate, not CI. See `runtime-tests/README.md`.
+
+## This fork (seroito/TapTools-Max, branch `dev`)
+
+This clone is the user's fork. It serves the user's old Max 4-era patchers (TapTools 1.x/2.x),
+worked on in a separate old-patcher project (oldbus): objects those patchers still use come back
+here. All TapTools work for them happens in this repository.
+
+- **Push only to `origin` (the fork).** Never to `upstream` (tap/TapTools-Max), never into the
+  kernel submodule. Nothing here is proposed upstream.
+- **What and why:** `REVIVAL.md` §10 — restored objects (table), §10.1 help fixes, §10.2 what the
+  user tests in Max 9, §10.3 what is still missing and the way for each. Keep it current with every
+  change; it is the handoff between sessions.
+- **Package layout** (beyond upstream): abstractions in `patchers/`, old-name mappings in
+  `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`.
+- **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
+  lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
+  the old patchers are never changed from here (replacing objects inside them is oldbus work).
+- **Testing:** the user tests in Max 9 on Windows first, then macOS, with the externals from the
+  fork's Build workflow artifacts. The user copies the package into Max's `Packages` folder by hand;
+  only give the steps. "Builds" or "passes unit tests" is not "works in Max".
+- **Old reference material:** the old TapTools releases (2.1.0 to 4.0.0-beta.3) lie unpacked in the
+  oldbus project under `externals/TapToolsOldVersion/` (not versioned).
+- **Private data:** never commit local paths, machine or user names (use the `<DATA>`,
+  `<WINDOWS>`, `<user>` placeholders). Local hooks in `.git/hooks` check every commit and push.
