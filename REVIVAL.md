@@ -1885,6 +1885,7 @@ The help patchers and reference pages are the old ones from the history; links t
 | `tap.xml.sax` | abstraction + Java class, parent of b1d37f4 | ✅ restored unchanged: `patchers/tap.xml.sax.maxpat` (wraps `mxj tap_xml_sax`, filename by argument), the compiled classes `java-classes/tap_xml_sax.class` and `tap_xml_sax$CountHandler.class` (Java 6 bytecode, standard SAX parser only; the `.java` source was never in the repository), old help with its example `help/tap.xml.test.xml`, maxref (see-also `tap.pack` does not exist; left as is). Needs `mxj`: Max 9 ships it (package max-mxj) but uses a Java installed on the computer (64-bit JDK/JRE 8 or newer). Wants an open-in-Max check. |
 | `tap.scale~` | external, deleted in b795e9a ("now included with Max as scale~") | ✅ mapped to Max's `scale~` in `init/taptools-objectmappings.txt`. The old object (source, parent of b795e9a) scaled linearly: arguments `inlow inhigh outlow outhigh` in the same order as `scale~` (linear with its default exponent 1), five inlets in the same order, one signal outlet (plus a dumpout `scale~` lacks). Differences that do not matter for the old patchers: without arguments the old defaults were 0 127 0 1; signals into the range inlets were read once per vector, `scale~` reads them per sample; a float into the left inlet did nothing, `scale~` scales it. All 8 boxes in the old patchers have the four arguments (`0.18 0.92 0. 1.`); one of them is fed by a message-rate `line`, none has its output connected (unfinished test patchers). Wants an open-in-Max check. |
 | `tap.jit.sum` (changed) | source, parent of b62bba8 (and `implementations/MaxMSP/tap.jit.sum`, 2013) | ✅ char matrices give the original's output again: `quantity <0..1>` (share of cells whose first plane is non-zero) then `location <x> <y>` (their mean column / width and mean row / height), which its own help and `tap.jit.motion2` route with `route quantity location`. The 2026 port (bf5a7cf) had output the plain sum of all values; that stays for the other cell types (the original only iterated those cell by cell). Analysis in `tap.jit.sum_presence.h` (no Max dependency); 5 min-api scenarios, one against a transcription of the original loop on random frames. The `mode` attribute of the reference page (change notification) is still not ported. Wants an open-in-Max check. |
+| `tap.jit.motion2` | abstraction, parent of b62bba8 | ✅ restored unchanged as `patchers/tap.jit.motion2.maxpat` (frame difference of a one-plane char matrix, analysed by `tap.jit.sum` with `route quantity location`, smoothed by `tap.smooth`; needs tap.jit.sum's original output, restored above). Help: its demo sources replaced, since `tap.jit.source` (an external without source anywhere in the history) and `tap.jit.grayscale` (abstraction, not restored) are gone: now toggle → `qmetro 33` → `jit.movie @moviefile bball.mov` (Max's example movie; `read` loads another, `jit.grab` for a camera) → `jit.rgb2luma` (one-plane greyscale, as tap.jit.grayscale gave). Old maxref. Wants an open-in-Max check. |
 
 ### 10.1 Other help and reference fixes (this fork)
 
@@ -1928,6 +1929,9 @@ unit tests on Linux only.
     console message says why, e.g. no Java found). Then `open tap.xml.test.xml` + `process` prints
     elements and attributes.
 13. A patcher with `tap.scale~ 0.18 0.92 0. 1.` loads it as `scale~` with the same four arguments.
+14. tap.jit.sum: its help shows `quantity` (0..1) and `location` (x y, 0..1) moving with the
+    movie (it used to give a single sum). Help of tap.jit.motion2: toggle on, the 64 regions show
+    motion of bball.mov; no "no such object" in the console.
 
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
@@ -1941,23 +1945,15 @@ provide on 2026-12-02. Recheck with `scripts/legacy-inventory/tap_inventory.py` 
 | `tap.filterbank~` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction around `fffb~`, BackwardsCompatibilityLib, parent of 2955894 | ✅ restored (2026-12-04) |
 | `tap.limiter~` | 4 (4) | IPOMEA_old impuls tests | abstraction, parent of 2955894 | ✅ restored (2026-12-04) |
 | `tap.xml.sax` | 3 (3) | unheard OSC control patchers | abstraction around `mxj tap_xml_sax`, deleted in b1d37f4 | ✅ restored with its Java classes (2026-12-04); needs Java for mxj |
-| `tap.jit.motion2` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction, parent of b62bba8 | ⏸ waits for the user's decision, see below; `tap.smooth` and `tap.thru`, which it needs, are restored |
+| `tap.jit.motion2` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction, parent of b62bba8 | ✅ restored (2026-12-04) with `tap.smooth`, `tap.thru` and tap.jit.sum's original output (table above) |
 | `tap.path` | 44 (22) | IPOMEA Kromo client/server consoles | external, deleted in dba5251 (Mac-only path code) | open: replace in the patchers with Max's own path handling (`absolutepath`, `relativepath`, `conformpath`); oldbus work, no port |
 | `tap.applescript` | 2 (2) | IPOMEA_old colour tests | external, deleted in 5614815; AppleScript is macOS only | none on Windows |
 
-**`tap.jit.motion2` and `tap.jit.sum` (found 2026-12-04).** The abstraction sends its frame
-difference into `tap.jit.sum` and expects the original's output: for a char matrix,
-`quantity <share of non-zero cells, 0..1>` and `location <x> <y>` (mean position of the non-zero
-cells, 0..1), sorted with `route quantity location`. Both old sources (`source/tap.jit.sum`, parent
-of b62bba8, and `implementations/MaxMSP/tap.jit.sum`, 2013) do that. The 2026 port
-(`source/projects/tap.jit.sum`, bf5a7cf) outputs the plain sum of all cell values instead, although
-its own help and reference page (taken over unchanged) still show `quantity` / `location`. So
-`tap.jit.motion2` would load but give no motion values with the current `tap.jit.sum`. Ways:
-(a) make `tap.jit.sum` faithful again (quantity/location for char matrices, as its help shows);
-(b) restore `tap.jit.motion2` anyway, the old boxes are unconnected test boxes. Its help also uses
-`tap.jit.grayscale` (abstraction, parent of b62bba8, not restored) and `tap.jit.source` (an external
-without source anywhere in the history; its help was deleted in 572202b, 2013), so the help's demo
-would need a replacement source such as `jit.grab` or `jit.movie`.
+**`tap.jit.motion2` and `tap.jit.sum` (found and fixed 2026-12-04).** The abstraction needs the
+original `tap.jit.sum` output for char matrices (`quantity`, `location`), which the 2026 port had
+replaced by a plain sum, although its own help and reference page still show the original. The user
+chose to make `tap.jit.sum` faithful again and to replace the missing demo sources in the
+`tap.jit.motion2` help (both done, table above).
 
 Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
 
