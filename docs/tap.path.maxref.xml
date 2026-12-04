@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+ 
+<c74object name="tap.path" module="max" category="TapTools, Files">
+
+	<digest>
+		Report the filepaths for useful system directories
+	</digest>
+
+	<description>
+		The <o>tap.path</o> object 
+		reports the location of a variety of useful folders or directories in the local context,
+		as a Max path, for the current user on Windows and macOS.
+		For example the 'docs' path will return the Documents folder in the home folder of the current user.
+	</description>
+
+	
+	<!--METADATA-->
+	<metadatalist>
+		<metadata name="author">74 Objects</metadata>
+		<metadata name="tag">TapTools</metadata>
+		<metadata name="tag">Utility</metadata>
+	</metadatalist>
+
+	
+	<!--MESSAGES-->
+	<methodlist>
+		<method name="bang">
+			<arglist/>
+			<description>Returns the path to the home folder.</description>
+		</method>
+		<method name="home">
+			<arglist/>
+			<description>Returns the path to the home folder of the current user.</description>
+		</method>
+		<method name="docs">
+			<arglist/>
+			<description>Returns the path to the Documents folder of the current user.</description>
+		</method>
+		<method name="prefs">
+			<arglist/>
+			<description>Returns the path to the preferences folder of the current user: ~/Library/Preferences on macOS, AppData/Roaming on Windows.</description>
+		</method>
+		<method name="temp">
+			<arglist/>
+			<description>Returns the path to the folder for temporary files.</description>
+		</method>
+		<method name="startup">
+			<arglist/>
+			<description>Returns the path to the startup disk: / on macOS, the system drive (e.g. C:/) on Windows.</description>
+		</method>
+		<method name="boot">
+			<arglist/>
+			<description>Same as startup.</description>
+		</method>
+	</methodlist>
+	
+	
+	<!--SEEALSO-->
+	<seealsolist>
+		<seealso name="absolutepath"/>
+	</seealsolist>
+
+	
+</c74object>
