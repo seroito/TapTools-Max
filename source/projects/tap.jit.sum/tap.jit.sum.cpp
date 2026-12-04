@@ -1,33 +1,38 @@
 /// @file
-/// @brief      tap.jit.sum — sum the values in a Jitter matrix.
-/// @details    Receives a `jit_matrix` message, reads the named matrix, and outputs the sum of all
-///             of its cell values (across every plane). Faithful port of the original's default
-///             mode; rebuilt as a plain Min object that reads the matrix through the Jitter API
+/// @brief      tap.jit.sum — how much of a Jitter matrix is "on", and where.
+/// @details    Receives a `jit_matrix` message and reads the named matrix through the Jitter API
 ///             (`c74::max`), since this is a matrix→value reduction rather than a matrix→matrix
-///             operator.
+///             operator. For char matrices (what the object is documented for) it outputs, like the
+///             original's default mode, `quantity <0..1>` (share of non-zero cells) and then
+///             `location <x> <y>` (their mean position, 0..1); see tap.jit.sum_presence.h.
+///             `tap.jit.motion2` and the help patcher route these with `route quantity location`.
+///             Other cell types (which the original only iterated cell by cell) output the plain sum
+///             of all cell values across all planes, as the 2026 port did for every type.
 /// @author     Timothy Place
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright 2002-2026 Timothy Place.
 
 #include "c74_min.h"
+#include "tap.jit.sum_presence.h"
 
 using namespace c74::min;
 namespace mx = c74::max;
 
 class jit_sum : public object<jit_sum> {
   public:
-    MIN_DESCRIPTION{"Sum the values in a Jitter matrix. On a jit_matrix message, outputs the total "
-                    "of all cell values across all planes."};
+    MIN_DESCRIPTION{"Analyze a Jitter matrix. For char data, outputs the share of non-zero cells "
+                    "(quantity) and their mean position (location); for other types, the sum of all "
+                    "cell values."};
     MIN_TAGS{"jitter"};
     MIN_AUTHOR{"Timothy Place"};
     MIN_RELATED{"jit.3m, jit.findbounds, jit.iter"};
 
     inlet<>  m_in{this, "(matrix) jit_matrix to analyze"};
-    outlet<> m_out{this, "(int/float) sum of the matrix values"};
+    outlet<> m_out{this, "(quantity/location) char analysis, (int/float) sum for other types"};
     outlet<> m_dump{this, "(anything) dumpout"};
 
     message<> jit_matrix{
-        this, "jit_matrix", "Sum the named matrix and output the result.",
+        this, "jit_matrix", "Analyze the named matrix and output the result.",
         MIN_FUNCTION{
             if (args.empty()) {
                 return {};
@@ -46,9 +51,16 @@ class jit_sum : public object<jit_sum> {
             char* data = nullptr;
             mx::jit_object_method(matrix, mx::gensym("getdata"), &data);
 
-            if (data) {
+            if (data && info.type == mx::gensym("char")) {
+                const long height   = (info.dimcount > 1) ? info.dim[1] : 1;
+                const auto presence = jit_sum_detail::analyze_char(reinterpret_cast<unsigned char*>(data), info.dim[0],
+                                                                   height, info.dimstride[1], info.dimstride[0]);
+                m_out.send("quantity", presence.quantity);
+                m_out.send("location", presence.x, presence.y);
+            }
+            else if (data) {
                 const double sum     = sum_matrix(info, data);
-                const bool   integer = (info.type == mx::gensym("char") || info.type == mx::gensym("long"));
+                const bool   integer = (info.type == mx::gensym("long"));
                 if (integer) {
                     m_out.send(static_cast<int>(sum));
                 }
