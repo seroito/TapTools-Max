@@ -185,6 +185,11 @@ here. All TapTools work for them happens in this repository.
 
 - **Push only to `origin` (the fork).** Never to `upstream` (tap/TapTools-Max), never into the
   kernel submodule. Nothing here is proposed upstream.
+- **Follow only `upstream/main`** (user's decision, 2026-12-04). When it moves: `git fetch upstream`,
+  merge `upstream/main` into `dev`, let CI build. The other upstream branches are not forked or
+  built: on 2026-12-04 every 2026 branch was found fully contained in `main` (each file version they
+  produce is in `main`'s history), and `windows` (2016 jamoma2/AppVeyor experiment with
+  `tap.fourpole~` and `tap.rotate`) and `legacy` hold nothing `main` has not ported.
 - **What and why:** `REVIVAL.md` §10 — restored objects (table), §10.1 help fixes, §10.2 what the
   user tests in Max 9, §10.3 what is still missing and the way for each. Keep it current with every
   change; it is the handoff between sessions.
