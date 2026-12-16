@@ -201,6 +201,9 @@ here. All TapTools work for them happens in this repository.
 - **Message types** (2026-12-16): `scripts/check_method_types.py [--none-ok] source` compares raw `class_addmethod`
   registrations with their handlers (CI: `fork-checks.yml`, a file of the fork). Today there are none: the Min-API
   checks its messages when compiling. The same file is in all the user's Max projects; keep the copies the same.
+- **Links and patchers as text** (2026-12-16): `scripts/check_links.py help docs patchers` (known dead addresses in `scripts/known/links.known`,
+  missing local files; `--online` asks every address, before a release) and `scripts/patcher_text.py` (`show`, `diff`, `trace [--up]`:
+  what a box sends on, in Max's order). CI: `fork-checks.yml`. Same files in the user's other Max projects: change all copies.
 - **Patch tools:** `scripts/legacy-inventory/patch_tools.py` — `objects FILE...` (object classes in a
   patcher), `wiring FILE [--name NAME]` (patch cords, JSON and Max 4 patchers), `strip-electrotap SRC
   DST` (old help without the dead electrotap.com menu). Old files come from the git history

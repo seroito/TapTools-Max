@@ -17,3 +17,8 @@ jobs:
         run: |
           python3 scripts/check_method_types.py --self-test
           python3 scripts/check_method_types.py --none-ok source
+      - name: Dead links, patcher text tool
+        run: |
+          python3 scripts/check_links.py --self-test
+          python3 scripts/check_links.py help docs patchers
+          python3 scripts/patcher_text.py --self-test
