@@ -1,0 +1,9 @@
+# check_injection.py: places looked at and found harmless (2026-12-16). rule<TAB>file<TAB>part of the line ("*" = whole file)
+# upstream's start script for Claude's web sessions (submodules, pre-commit); does nothing on a local computer
+autorun	.claude/hooks/session-start.sh	sha256 e3f325ca7d20069b325805171cd30336b2626895e46296cf5f0a7c364c3f094e
+autorun	.claude/settings.json	sha256 ef056e55192969b7dfa2e7286657886425112eb7c8de4a55ea55f0ffa5ce7e06
+comment	.github/pull_request_template.md	*
+# upstream's own file, left as it is (read rights only)
+not pinned	.github/workflows/style.yml	*
+patcher	patchers/tap.xml.sax.maxpat	"text" : "mxj tap_xml_sax"
+invisible	runtime-tests/README.md	red shows pass/fail live.

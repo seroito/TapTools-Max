@@ -12,7 +12,7 @@ jobs:
     # messages at compile time, so there may be none (--none-ok).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Message handlers take what Max sends
         run: |
           python3 scripts/check_method_types.py --self-test
@@ -22,3 +22,9 @@ jobs:
           python3 scripts/check_links.py --self-test
           python3 scripts/check_links.py help docs patchers
           python3 scripts/patcher_text.py --self-test
+      - name: Hidden instructions, planted commands, unpinned actions; workflow mistakes
+        run: |
+          python3 scripts/check_injection.py --self-test
+          python3 scripts/check_injection.py
+          python3 scripts/check_workflow.py --self-test
+          python3 scripts/check_workflow.py .github/workflows/*.yml
