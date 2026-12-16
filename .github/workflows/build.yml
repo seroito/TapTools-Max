@@ -17,6 +17,11 @@ on:
 # The portable DSP kernel now lives in its own repository (tap/taptools) with its own CI; it is
 # pinned here as the submodules/taptools submodule and pulled via `submodules: recursive` below.
 # These jobs gate the Max package (externals + wrapper tests).
+# A newer push stops the older run of the same branch; runs started any other way (by hand) are left alone
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   macos:
     # Fork: only when started by hand ("Run workflow" on the Actions page, tick "Also build for macOS").

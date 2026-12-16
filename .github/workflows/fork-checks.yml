@@ -6,6 +6,11 @@ on: [push]
 permissions:
   contents: read
 
+# A newer push stops the older run of the same branch; runs started any other way (by hand) are left alone
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   method-types:
     # Raw class_addmethod() registrations must match their handlers. The Min-API checks its own
