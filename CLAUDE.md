@@ -105,8 +105,8 @@ cmake --build build --config Release
   kernel also builds/tests standalone in its own repo (`cmake -S submodules/taptools -B build-kernel
   && ctest --test-dir build-kernel`), and has its own CI there.
 
-CI (`.github/workflows/build.yml`) checks out submodules recursively, builds both platforms on
-every push, and **fails the macOS job if any `.mxo` is not universal** (checked with `lipo`). DSP
+CI (`.github/workflows/build.yml`) checks out submodules recursively, builds Windows on every push (in this
+fork macOS only when started by hand with "Also build for macOS", user 2026-12-16), and **fails the macOS job if any `.mxo` is not universal** (checked with `lipo`). DSP
 correctness is gated by the kernel repo's own CI, not here. A style workflow additionally gates
 **clang-format and clang-tidy** on `source/projects/` (plus a drift check that `.clang-format` /
 `.clang-tidy` / `.pre-commit-config.yaml` match the canonical taphouse copies — never hand-edit
@@ -161,7 +161,7 @@ include(${C74_MIN_API_DIR}/test/min-object-unittest.cmake)
 The test file does `#include "c74_min_unittest.h"` then `#include "tap.NAME.cpp"`, and uses
 `test_wrapper<classname>` to instantiate the object (call `ext_main(nullptr)` once per scenario). The
 canonical example is `source/projects/tap.sift_tilde/tap.sift_tilde_test.cpp`. Tests build against a
-mock kernel and run via `ctest --test-dir build`; **CI runs `ctest` on macOS**. The harness pins the
+mock kernel and run via `ctest --test-dir build`; **CI runs `ctest` on Windows and macOS**. The harness pins the
 test target to C++17, but the root re-forces C++20 on it (as on every object), so tests may use
 C++20 features.
 

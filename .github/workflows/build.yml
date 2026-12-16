@@ -8,12 +8,19 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: 'Also build for macOS'
+        type: boolean
+        default: false
 
 # The portable DSP kernel now lives in its own repository (tap/taptools) with its own CI; it is
 # pinned here as the submodules/taptools submodule and pulled via `submodules: recursive` below.
 # These jobs gate the Max package (externals + wrapper tests).
 jobs:
   macos:
+    # Fork: only when started by hand ("Run workflow" on the Actions page, tick "Also build for macOS").
+    if: github.event_name == 'workflow_dispatch' && inputs.macos
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -66,3 +73,7 @@ jobs:
         with:
           name: taptools-windows
           path: externals/*.mxe64
+
+      # Fork: until 2026-12-16 only the macOS job ran the tests, and that one is started by hand now.
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
