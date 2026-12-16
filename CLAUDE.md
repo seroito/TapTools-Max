@@ -198,6 +198,9 @@ here. All TapTools work for them happens in this repository.
 - **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
   lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
   the old patchers are never changed from here (replacing objects inside them is oldbus work).
+- **Message types** (2026-12-16): `scripts/check_method_types.py [--none-ok] source` compares raw `class_addmethod`
+  registrations with their handlers (CI: `fork-checks.yml`, a file of the fork). Today there are none: the Min-API
+  checks its messages when compiling. The same file is in all the user's Max projects; keep the copies the same.
 - **Patch tools:** `scripts/legacy-inventory/patch_tools.py` — `objects FILE...` (object classes in a
   patcher), `wiring FILE [--name NAME]` (patch cords, JSON and Max 4 patchers), `strip-electrotap SRC
   DST` (old help without the dead electrotap.com menu). Old files come from the git history

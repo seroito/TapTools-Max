@@ -1,0 +1,19 @@
+name: Fork checks
+
+# The fork's own checks, in a file of their own so that merges from upstream do not conflict.
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  method-types:
+    # Raw class_addmethod() registrations must match their handlers. The Min-API checks its own
+    # messages at compile time, so there may be none (--none-ok).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Message handlers take what Max sends
+        run: |
+          python3 scripts/check_method_types.py --self-test
+          python3 scripts/check_method_types.py --none-ok source
