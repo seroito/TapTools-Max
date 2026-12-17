@@ -41,7 +41,12 @@ namespace {
         REQUIRE(got.size() == items.size());
         for (size_t i = 0; i < items.size(); ++i) {
             REQUIRE(got[i].a_type == items[i].a_type);
-            REQUIRE(got[i] == items[i]);
+            if (items[i].a_type == c74::max::A_SYM) {
+                REQUIRE(static_cast<symbol>(got[i]) == static_cast<symbol>(items[i]));
+            }
+            else {
+                REQUIRE(static_cast<double>(got[i]) == static_cast<double>(items[i]));
+            }
         }
     }
 
