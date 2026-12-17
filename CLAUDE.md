@@ -216,6 +216,11 @@ here. All TapTools work for them happens in this repository.
   the build, the ones before are in `build/ci-package/old/<run>`. Windows off the screen and Mac-only fonts are corrected in this copy only.
   Other local builds are in `build/local/`. The user must move the old package out of Max's `Packages` before copying: on 2026-12-09 the new
   one was merged into the old one and 98 of 103 externals stayed old.
+- **Test case workbook = the centre of the user tests** (2026-12-17, as for Jamoma057 and LitterPower): `build/local/testcases/test-cases-taptools.ods`
+  (gitignored, never commit: tester names). One row per behaviour, one build number (CI run) per row; a retest replaces the older row. TU = the user's
+  findings, T1 = test 1, BL = backlog. The user fills Actual result, Status, Test date; the .ods is then the master: change it only after the user has
+  saved and closed it, with `make_test_cases.py --merge BACKUP.ods` beside it (its `CURRENT` = the run to test), then run `check_clean.py OLD NEW` there and
+  JamomaCore's `port-tools/check_view.py`. New things to test go into the table; REVIVAL §10.2 is the short list behind it.
 - **Java classes** (mxj): source in `source/java/` (tests and stand-ins for Max's max.jar beside it), compiled for Java 8 into
   `java-classes/`. After a change `python3 scripts/check_java.py --write`, then without `--write`. tap_xml_sax has no source.
 - **Patch tools:** `scripts/legacy-inventory/patch_tools.py` — `objects FILE...` (object classes in a
