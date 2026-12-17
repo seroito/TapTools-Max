@@ -54,6 +54,9 @@ class sift : public object<sift>, public vector_operator<> {
         }
     }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~sift() { m_deliver.stop(); }
+
     void operator()(audio_bundle input, audio_bundle output) override {
         const double* in         = input.samples(0);
         const long    n          = input.frame_count();

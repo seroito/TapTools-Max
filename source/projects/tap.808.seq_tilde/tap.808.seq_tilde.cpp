@@ -61,6 +61,9 @@ class seq808 : public object<seq808>, public vector_operator<> {
 
     seq808(const atoms& args = {}) { m_row.prepare(samplerate()); }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~seq808() { m_notify.stop(); }
+
     attribute<int> length{this, "length", kernel::k_default_length, setter{ MIN_FUNCTION {
                               const int v = std::clamp(static_cast<int>(args[0]), 1, kernel::k_max_steps);
                               m_row.clock().data().set_length(v);

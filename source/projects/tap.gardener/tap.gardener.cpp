@@ -138,6 +138,9 @@ class gardener : public object<gardener> {
         m_clock.delay(interval);
     }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~gardener() { m_clock.stop(); }
+
   private:
     /// The wind counts in ticks, so its "sample rate" is the tick rate. Re-preparing re-seeds and
     /// restarts it; there is no honest way to carry a gust across a change of grid.

@@ -109,6 +109,9 @@ class tune : public object<tune>, public sample_operator<1, 1> {
 
     tune(const atoms& args = {}) { m_engine.prepare(samplerate()); }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~tune() { m_report.stop(); }
+
     attribute<symbol> key{this,
                           "key",
                           "c",

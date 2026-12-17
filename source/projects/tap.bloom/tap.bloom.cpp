@@ -167,6 +167,9 @@ class bloom : public object<bloom> {
         m_clock.delay(interval);
     }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~bloom() { m_clock.stop(); }
+
   private:
     /// The ring counts in ticks, so its "sample rate" is the tick rate. Re-preparing clears it —
     /// there is no way to rescale live bloom positions honestly when the grid itself changes.

@@ -50,6 +50,9 @@ class delay : public object<delay> {
         }
     }
 
+    // Min frees what the timer calls before the timer itself: stop it first.
+    ~delay() { m_timer.stop(); }
+
     // Set the delay time (ms) when a number arrives in the right inlet; schedule the pending
     // message when input arrives in the left inlet.
     message<> m_int{this, "int", "Delay an integer, or (right inlet) set the delay time.",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Does a Min message read an argument that Max may not have sent? (check_argc.py knows only plain Max handlers.)
+"""Faults of objects made with the Min-API: a message that reads an argument that Max may not have sent (check_argc.py
+knows only plain Max handlers), and a timer that is not stopped when the object goes.
 
 Usage:  check_min_args.py FOLDER...      exit status 1 if there is one
         check_min_args.py --self-test
@@ -9,12 +10,18 @@ past its end (a crash). Found 2026-12-17: tap.counter~ "set" and tap.elixir~ "gt
 with A_LONG / A_FLOAT, so Max refused them without a number. Reported: a message that reads args[N] and never looks at
 args.size(), args.empty(), args.begin() nor calls require(args, ...). int, float and number always come with a value,
 so there only args[0] is fine. Attributes are not looked at: the Min-API itself hands them their value.
+
+timer<>: when an object goes, the Min-API frees what the timer calls before the timer itself, so one that fires just then
+uses freed memory. Reported: a timer<> member that the destructor does not stop(). Found 2026-12-17 with AddressSanitizer
+(tap.bloom, tap.gardener, tap.tune~; four more objects of TapTools and Jamoma's j.ui had the same gap).
 """
 import os
 import re
 import sys
 
 MESSAGE = re.compile(r'\bmessage<[^;{}()"]*>\s+\w+\s*\{\s*this\s*,\s*"([^"]+)"')
+TIMER = re.compile(r'\btimer<[^;{}()"]*>\s+(\w+)\s*\{')
+DESTRUCTOR = re.compile(r'(?<![\w:.>])~\w+\s*\(\s*\)[^;{}]*\{|::~\w+\s*\(\s*\)[^;{}]*\{')
 READ = re.compile(r'\bargs\s*\[\s*(\w+)\s*\]')
 TESTED = re.compile(r'\bargs\s*\.\s*(?:size|empty|begin)\b|\brequire\s*\(\s*args\b')
 ALWAYS_ONE = {'int', 'float', 'number'}
@@ -51,12 +58,22 @@ def check(text):
     return n, found
 
 
+def timers(text):
+    """(line, name) of the timers that no destructor stops."""
+    text = strip(text)
+    ends = ' '.join(body(text, m.start()) for m in DESTRUCTOR.finditer(text))
+    return [(text.count('\n', 0, m.start()) + 1, m[1]) for m in TIMER.finditer(text) if not re.search(r'\b%s\s*\.\s*stop\s*\(' % m[1], ends)]
+
+
 def self_test():
     one = 'message<> a { this, "%s", "text }", MIN_FUNCTION { %s return {}; } };'
     cases = [(one % ('set', 'x = args[0];'), 1), (one % ('set', 'if (args.empty()) { return {}; } x = args[0];'), 0),
              (one % ('int', 'x = args[0];'), 0), (one % ('int', 'x = args[1];'), 1), (one % ('make', 'if (require(args, 1, "make")) x = args[0];'), 0),
              (one % ('bang', 'x = 1; // args[0]'), 0), (one % ('maxclass_setup', 'x = args[0];'), 0), ('message<threadsafe::yes> ' + (one % ('set', 'x = args[0];'))[10:], 1)]
     bad = [c for c, want in cases if check(c)[0] != 1 or len(check(c)[1]) != want]
+    clock = 'timer<> m_a{this, MIN_FUNCTION{ m_a.stop(); return {}; }}; timer<timer_options::defer_delivery> b_ {this, f};'
+    bad += [c for c, want in [(clock, ['m_a', 'b_']), (clock + ' ~x() { m_a.stop(); }', ['b_']), (clock + ' // ~x() { m_a.stop(); }', ['m_a', 'b_']),
+                              (clock + ' ~x() override { for (;;) { y(); } m_a.stop(); b_.stop(); }', [])] if [n for _, n in timers(c)] != want]
     print('self-test: ' + ('ok' if not bad else 'FAILED %r' % bad))
     return 1 if bad else 0
 
@@ -73,7 +90,11 @@ def main(argv):
             for f in sorted(fs):
                 if f.endswith(('.cpp', '.h')) and not f.endswith('_test.cpp'):
                     with open(os.path.join(d, f), encoding='utf-8') as h:
-                        n, found = check(h.read())
+                        text = h.read()
+                    n, found = check(text)
+                    for line, name in timers(text):
+                        bad += 1
+                        print('%s:%d: timer "%s" is not stopped in the destructor' % (os.path.join(d, f), line, name))
                     messages += n
                     bad += len(found)
                     for line, name, read in found:
