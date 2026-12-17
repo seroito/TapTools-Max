@@ -203,6 +203,8 @@ here. All TapTools work for them happens in this repository.
   builds and runs every unit test with AddressSanitizer, Linux, in `build/local/asan`; `--quick` without them); CI runs the same
   (`fork-checks.yml`, a file of the fork). At the start of a session also `scripts/check_injection.py --claude`. A finding is either fixed
   or goes with its reason into `scripts/known/`. A new check goes into the list in `run_checks.py`.
+  Externals and tests are built with a corrected copy of the Min-API's headers (`scripts/min_messages.cmake`, included by the root CMakeLists.txt):
+  a queue that lost scheduler messages. If it stops after a Min-API update, look whether Min has corrected it.
   The memory checks use a copy of the Min-API's test clock with two faults corrected (`scripts/mock_clock.cmake`); CI's Windows unit tests use
   the original, which can rarely abort a test of an object with a timer.
   - Shared by all the user's Max projects, keep the copies the same: check_injection, check_workflow, check_links, check_method_types,

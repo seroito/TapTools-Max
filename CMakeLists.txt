@@ -55,6 +55,9 @@ if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source/min-lib/CMakeLists.txt")
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/source/min-lib)
 endif ()
 
+# Fork: the Min-API's headers with one fault corrected (messages from the scheduler were lost), see the file.
+include(${CMAKE_CURRENT_SOURCE_DIR}/scripts/min_messages.cmake)
+
 # Generate a build target for every object folder in source/projects.
 #
 # C++20 everywhere: Min's posttarget pins each external to C++17 and the unit-test harness pins each
