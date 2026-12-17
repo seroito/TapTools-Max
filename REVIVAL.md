@@ -1893,6 +1893,16 @@ The help patchers and reference pages are the old ones from the history; links t
 
 - `tap.counter~` `set` and `tap.elixir~` `gtime` without a number read past the end of an empty list (2026-12-17); now an error in
   the Max Console, nothing changes. The originals were registered with A_LONG / A_FLOAT, so Max refused them. Check: `check_min_args.py`.
+- Found by the unit tests with AddressSanitizer (2026-12-17, `run_checks.py`), all in the wrappers, the kernel is unchanged:
+  - `tap.discreet~` and `tap.tapecho~`: a new object showed `loop` 5 s / `span` 375 ms but played the shortest possible delay until
+    the value was set by hand. The attribute's default reached the kernel before it had a tape, and the kernel limits it to the tape
+    (0). Now the value is set again after every `prepare()`; so a loop, span or `tap.scrub~` position beyond the old tape is also
+    reached once `maxloop` / `maxspan` / `maxhistory` has grown and the DSP has been restarted.
+  - `tap.sustain~`: the search for a zero-crossing read the sample before the start of the recording ring (now its last sample), and
+    a changed `length` was ignored at the next DSP start if the ring kept its size (e.g. 1000 to 800 ms).
+  - `tap.noise~`: `deviation` 0 is not allowed by `std::normal_distribution`; scaled by hand now, same values.
+  - A Min `timer<>` that is still set when the object is deleted can call freed memory: `tap.bloom`, `tap.gardener`, `tap.tune~`,
+    `tap.sift~`, `tap.delay`, `tap.303.seq~`, `tap.808.seq~` stop it in their destructor. Check: `check_min_args.py`.
 - `help/tap.badge.maxpat`, the shared header of 87 help patchers: the hidden link to
   http://74objects.com/ (no answer any more) is removed (ubutton, `b 1`, `launch_browser` message).
   Its logo `help/74objects-logo128.png` had been deleted with the legacy tree in b62bba8, so the
@@ -1944,6 +1954,8 @@ unit tests on Linux only.
 17. tap.counter~ with the message `set` and tap.elixir~ with `gtime`, both without a number: an error in the Max Console, no crash.
 18. An attribute message without a value, for example `attack` to tap.adsr~: does Max stay up? (The Min-API hands an empty
     value to the attribute; whether Max lets such a message through is not known. Save open patchers first.)
+19. A new tap.discreet~ and a new tap.tapecho~, nothing set except `mix 100`: a click comes back after 5 s and after 375 ms.
+20. tap.sustain~: `length 800` after 1000, audio off and on, bang: the loop is shorter.
 
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 

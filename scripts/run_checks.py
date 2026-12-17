@@ -39,6 +39,14 @@ BUILD = os.path.join('build', 'local', 'asan')
 FLAGS = '-fsanitize=address,undefined -fno-sanitize=vptr'     # vptr: the Min-API calls its objects while they are being made
 
 
+def what_failed(text):
+    """The end of the output; before it the lines that name the fault (a build prints many warnings after it)."""
+    lines = text.splitlines()
+    at = [i for i, line in enumerate(lines) if re.search(r'\berror:|FAILED|Failed\b|undefined reference|ERROR: ', line)]
+    near = sorted({j for i in at[:20] for j in range(i, min(i + 4, len(lines)))})
+    return '\n'.join([lines[j][:400] for j in near] + ['...'] * bool(near)) + '\n' + text[-3000:]
+
+
 def run(args, env=None):
     start = time.time()
     r = subprocess.run(args, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors='replace',
@@ -46,7 +54,7 @@ def run(args, env=None):
     shown = ' '.join(a for a in args if a != sys.executable and a != '-I')
     print('%s %4d s  %s' % ('ok  ' if r.returncode == 0 else 'FAIL', time.time() - start, shown[:110]), flush=True)
     if r.returncode:
-        print((r.stdout + r.stderr)[-5000:], flush=True)
+        print(what_failed(r.stdout + r.stderr), flush=True)
     return r.returncode != 0
 
 
@@ -65,6 +73,7 @@ def self_tests():
 def unit_tests():
     """Build and run every *_test.cpp with the memory checks; also: does every one of them run?"""
     if run(['cmake', '-S', '.', '-B', BUILD, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Debug', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
+            '-DCMAKE_PROJECT_TapTools_INCLUDE=' + os.path.join(ROOT, 'scripts', 'mock_clock.cmake'),
             '-DCMAKE_CXX_FLAGS=%s -fno-omit-frame-pointer -D_GLIBCXX_ASSERTIONS' % FLAGS, '-DCMAKE_C_FLAGS=' + FLAGS,
             '-DCMAKE_EXE_LINKER_FLAGS=' + FLAGS, '-DCMAKE_SHARED_LINKER_FLAGS=' + FLAGS]):
         return 1

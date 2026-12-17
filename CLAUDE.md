@@ -202,10 +202,12 @@ here. All TapTools work for them happens in this repository.
   builds and runs every unit test with AddressSanitizer, Linux, in `build/local/asan`; `--quick` without them); CI runs the same
   (`fork-checks.yml`, a file of the fork). At the start of a session also `scripts/check_injection.py --claude`. A finding is either fixed
   or goes with its reason into `scripts/known/`. A new check goes into the list in `run_checks.py`.
+  The memory checks use a copy of the Min-API's test clock with two faults corrected (`scripts/mock_clock.cmake`); CI's Windows unit tests use
+  the original, which can rarely abort a test of an object with a timer.
   - Shared by all the user's Max projects, keep the copies the same: check_injection, check_workflow, check_links, check_method_types,
     patcher_text, patcher_design, check_cli, check_windows, check_fonts, check_media_refs (JamomaCore `port-tools/`); check_argc, check_alloc_pairs,
     check_patcher_structure (the fuller ones of LitterPower `tools/`).
-  - This project's own: `check_min_args.py` (a Min message that reads a value that may not have been sent), `check_package.py` (help, reference
+  - This project's own: `check_min_args.py` (a Min message that reads a value that may not have been sent, a timer that is not stopped; also in JamomaMax3), `check_package.py` (help, reference
     page and unit test per object; tap.* boxes and files that do not exist; `known/package.known`), `check_java.py` (below).
   - `style.yml` is upstream's and stays as it is. After a merge from upstream pin changed actions again.
   - Not taken over: the look and layout checks of the user's own packages (light style, package layout, bent cords): this package has upstream's look.
