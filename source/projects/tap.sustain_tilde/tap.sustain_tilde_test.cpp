@@ -168,3 +168,55 @@ SCENARIO("rise applies a one-shot per-voice fade-in") {
         }
     }
 }
+
+SCENARIO("a zero-crossing between the end and the start of the ring is found") {
+    GIVEN("a ring that is negative up to its last sample and positive from its first one") {
+        std::vector<c74::min::sample> ring(64, 0.5);
+        std::fill(ring.begin() + 32, ring.end(), -0.5);
+        sustain_voice voice;
+        voice.resize(32);
+
+        WHEN("the 32 samples around the seam are captured") {
+            voice.capture(ring, 16);
+
+            THEN("the loop starts at the first sample of the ring") {
+                REQUIRE(voice.size() == 15); // samples 0 to 14
+            }
+        }
+    }
+}
+
+SCENARIO("a changed length applies at the next DSP start") {
+    ext_main(nullptr);
+
+    GIVEN("an instance with a captured loop of about 1000 ms") {
+        test_wrapper<sustain> an_instance;
+        sustain&              my_object = an_instance;
+        feed_sine(my_object, 60000);
+        my_object.bang();
+        feed_sine(my_object, 1);
+        const int before = my_object.voice_bank()[0].size();
+        REQUIRE(before > 43000);
+
+        WHEN("the length is set to 800 ms, which needs a ring of the same size") {
+            my_object.length = 800.0;
+            my_object.dspsetup();
+            my_object.bang();
+            feed_sine(my_object, 1);
+
+            THEN("the next loop is shorter") {
+                REQUIRE(my_object.voice_bank()[1].size() <= 35280);
+                REQUIRE(my_object.voice_bank()[1].size() > 34000);
+            }
+        }
+        WHEN("the length is set to 100 ms") {
+            my_object.length = 100.0;
+            my_object.dspsetup();
+
+            THEN("the loop that is already there keeps its length and plays to its end") {
+                feed_sine(my_object, 100000);
+                REQUIRE(my_object.voice_bank()[0].size() == before);
+            }
+        }
+    }
+}

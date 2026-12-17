@@ -51,13 +51,23 @@ using namespace c74::min;
 // capture buffer, loop position, crossfade, and rise/fade envelope so multiple voices overlap freely.
 class sustain_voice {
   public:
-    void resize(int newsize) { m_buffer.resize(newsize); }
+    // Set the length of the next capture. The storage only ever grows: a loop that is already sustaining
+    // may be longer than the new length, and it keeps playing.
+    void resize(int newsize) {
+        m_capture_size = newsize;
+        if (newsize > static_cast<int>(m_buffer.size())) {
+            m_buffer.resize(newsize);
+        }
+    }
 
-    // Capture the `m_buffer.size()` samples immediately before `record_head` from the master input,
+    // Capture the `m_capture_size` samples immediately before `record_head` from the master input,
     // trimming each end to a rising zero-crossing whose level exceeds the snippet's RMS. Arms the
     // voice (resets the loop position and the rise envelope) so it begins sustaining from full silence.
     void capture(vector<sample>& input, int record_head) {
-        const int start_initial = record_head - static_cast<int>(m_buffer.size());
+        // The input is a ring: the sample before its first one is its last one.
+        const auto before = [&input](size_t index) { return (index > 0 ? index : input.size()) - 1; };
+
+        const int start_initial = record_head - m_capture_size;
         const int end_initial   = record_head - 1;
         int       start         = start_initial;
         int       end           = end_initial;
@@ -74,9 +84,9 @@ class sustain_voice {
         // trim to a (rising) zero-crossing of significant power at the beginning
         for (auto i = start + 1; i < end; i++) {
             auto k = i % input.size();
-            if (input[k] > 0.0 && input[k - 1] < 0.0) {
+            if (input[k] > 0.0 && input[before(k)] < 0.0) {
                 for (auto j = k; j < input.size(); j++) {
-                    if (input[j] > input[j - 1]) {
+                    if (input[j] > input[before(j)]) {
                         if (input[j] >= rms) {
                             start = i;
                             break;
@@ -95,9 +105,9 @@ class sustain_voice {
         // trim to a (rising) zero-crossing of significant power at the end
         for (auto i = end; i > 0; --i) {
             auto k = i % input.size();
-            if (input[k] > 0.0 && input[k - 1] < 0.0) {
+            if (input[k] > 0.0 && input[before(k)] < 0.0) {
                 for (auto j = k; j > 0; j--) {
-                    if (input[j] < input[j - 1]) {
+                    if (input[j] < input[before(j)]) {
                         break;
                     }
                     if (input[j] <= -rms) {
@@ -141,6 +151,8 @@ class sustain_voice {
 
     // Reachable state for testing: is this voice currently sounding (has captured material)?
     bool active() const { return m_size > 0 && m_fade_size > 0; }
+    // Reachable state for testing: the length of the captured loop after trimming.
+    int size() const { return m_size; }
     // Reachable state for testing: how far through the one-shot rise envelope we are.
     int rise_position() const { return m_rise_pos; }
 
@@ -194,6 +206,7 @@ class sustain_voice {
 
   private:
     vector<sample> m_buffer;
+    int            m_capture_size{0};
     int            m_size{0};
     int            m_fade_size{0};
     number         m_fade_step_size{0.0};
@@ -357,9 +370,10 @@ class sustain : public object<sustain>, public vector_operator<> {
             m_buffer.resize(size_in_samples);
             m_buffer_sizemask = size_in_samples - 1;
             m_record_head     = 0;
-            for (auto& voice : m_voices) {
-                voice.resize(size_in_samples_voice);
-            }
+        }
+        // also when the ring keeps its size: 800 and 1000 ms need the same power of two
+        for (auto& voice : m_voices) {
+            voice.resize(size_in_samples_voice);
         }
     }
 
