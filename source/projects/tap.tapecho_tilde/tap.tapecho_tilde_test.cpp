@@ -187,3 +187,44 @@ SCENARIO("tap.tapecho~ clear is the eject button") {
         }
     }
 }
+
+SCENARIO("tap.tapecho~ plays the span that its attribute shows") {
+    ext_main(nullptr);
+
+    GIVEN("an instance whose span has not been set") {
+        test_wrapper<tapecho> an_instance;
+        tapecho&              my_object = an_instance;
+        my_object.wow                   = atoms{0.0, 0.0};
+        my_object.flutter               = atoms{0.0, 0.0};
+        my_object.smooth                = 0.0;
+        my_object.heads                 = 1;
+        my_object.ratios                = atoms{1.0};
+        my_object.mix                   = 100.0;
+
+        // Where the echo of an impulse is loudest, in samples.
+        const auto delay_of_impulse = [&my_object](double ms) {
+            long   at   = -1;
+            double peak = 0.0;
+            for (long i = 0; i < samples_for_ms(ms) + 100; ++i) {
+                const auto y = my_object(i == 0 ? 1.0 : 0.0);
+                if (std::abs(y[0]) > peak) {
+                    peak = std::abs(y[0]);
+                    at   = i;
+                }
+            }
+            return at;
+        };
+
+        THEN("the echo comes after the default 375 ms") {
+            REQUIRE(std::abs(delay_of_impulse(375.0) - samples_for_ms(375.0)) <= 2);
+        }
+        THEN("a span longer than the tape is reached once there is enough tape") {
+            my_object.maxspan = 0.1;
+            my_object.dspsetup();
+            my_object.span    = 500.0;
+            my_object.maxspan = 1.0;
+            my_object.dspsetup();
+            REQUIRE(std::abs(delay_of_impulse(500.0) - samples_for_ms(500.0)) <= 2);
+        }
+    }
+}

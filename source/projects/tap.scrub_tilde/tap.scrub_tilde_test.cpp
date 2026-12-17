@@ -154,3 +154,34 @@ SCENARIO("tap.scrub~ is a bitwise passthrough fully dry") {
         }
     }
 }
+
+SCENARIO("tap.scrub~ reaches a position beyond its old history once there is enough of it") {
+    ext_main(nullptr);
+
+    GIVEN("an instance with a short history and a position beyond it") {
+        test_wrapper<scrub> an_instance;
+        scrub&              my_object = an_instance;
+        my_object.smooth              = 0.0;
+        my_object.mix                 = 100.0;
+        my_object.maxhistory          = 0.1;
+        my_object.dspsetup();
+        my_object.position = 500.0;
+
+        WHEN("the history grows and the DSP starts again") {
+            my_object.maxhistory = 1.0;
+            my_object.dspsetup();
+
+            THEN("a step comes out after the 500 ms that the attribute shows, not after 100") {
+                const long at = static_cast<long>(0.5 * 44100.0);
+                for (long i = 0; i < at - 100; ++i) {
+                    REQUIRE(std::abs(my_object(1.0, 0.0, 0.0)) < 1e-6);
+                }
+                double last = 0.0;
+                for (long i = 0; i < 10000; ++i) {
+                    last = my_object(1.0, 0.0, 0.0);
+                }
+                REQUIRE(std::abs(last) > 0.5);
+            }
+        }
+    }
+}

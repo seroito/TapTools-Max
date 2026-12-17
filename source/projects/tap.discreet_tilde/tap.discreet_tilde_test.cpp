@@ -139,3 +139,38 @@ SCENARIO("tap.discreet~ clear is the eject button") {
         }
     }
 }
+
+SCENARIO("tap.discreet~ plays the loop length that its attribute shows") {
+    ext_main(nullptr);
+
+    GIVEN("an instance whose loop has not been set") {
+        test_wrapper<discreet> an_instance;
+        discreet&              my_object = an_instance;
+        my_object.wow                    = atoms{0.0, 0.0};
+        my_object.flutter                = atoms{0.0, 0.0};
+        my_object.smooth                 = 0.0;
+        my_object.mix                    = 100.0;
+
+        // The delay of an impulse in samples, -1 if it does not come back.
+        const auto delay_of_impulse = [&my_object](double seconds) {
+            for (long i = 0; i < samples_for(seconds) + 8; ++i) {
+                if (std::abs(my_object(i == 0 ? 1.0 : 0.0)) > 0.5) {
+                    return i;
+                }
+            }
+            return -1L;
+        };
+
+        THEN("an impulse comes back after the default 5 seconds") {
+            REQUIRE(delay_of_impulse(5.0) == samples_for(5.0));
+        }
+        THEN("a loop longer than the tape is reached once there is enough tape") {
+            my_object.maxloop = 0.5;
+            my_object.dspsetup();
+            my_object.loop    = 1.0;
+            my_object.maxloop = 2.0;
+            my_object.dspsetup();
+            REQUIRE(delay_of_impulse(1.0) == samples_for(1.0));
+        }
+    }
+}

@@ -65,7 +65,9 @@ class discreet : public object<discreet>, public sample_operator<1, 1> {
 
     attribute<number> loop{this, "loop", kernel::k_default_loop_seconds, setter{MIN_FUNCTION{
                                const double v = std::max(kernel::k_min_loop_seconds, static_cast<double>(args[0]));
-                               m_machine.set_loop_seconds(v);
+                               if (m_machine.prepared()) { // before that: prepare_tape()
+                                   m_machine.set_loop_seconds(v);
+                               }
                                return {v};
                            }},
                            description{"Tape span between the machines, in seconds (0.1 up to maxloop). Slewed — "
@@ -165,8 +167,7 @@ class discreet : public object<discreet>, public sample_operator<1, 1> {
                        "not erase a sustaining loop.",
                        MIN_FUNCTION{
                            if (m_geometry_dirty || !m_machine.prepared() || samplerate() != m_machine.samplerate()) {
-                               m_machine.prepare(samplerate(), maxloop);
-                               m_geometry_dirty = false;
+                               prepare_tape();
                            }
                            return {};
                        }};
@@ -175,11 +176,21 @@ class discreet : public object<discreet>, public sample_operator<1, 1> {
         if (!args.empty() && static_cast<double>(args[0]) > 0.0) {
             maxloop = args[0];
         }
-        m_machine.prepare(samplerate(), maxloop);
-        m_geometry_dirty = false;
+        prepare_tape();
     }
 
     sample operator()(sample x) { return m_machine.process(x); }
+
+  private:
+    // The kernel limits loop to the tape it has. Without a tape yet, or with a tape that was too short
+    // until now, that is not what the attribute says: so set it again, without a glide.
+    void prepare_tape() {
+        m_machine.prepare(samplerate(), maxloop);
+        m_geometry_dirty = false;
+        m_machine.set_smooth_ms(0.0);
+        m_machine.set_loop_seconds(loop);
+        m_machine.set_smooth_ms(smooth);
+    }
 };
 
 MIN_EXTERNAL(discreet);

@@ -81,7 +81,9 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
 
     attribute<number> span{this, "span", kernel::k_default_span_ms, setter{MIN_FUNCTION{
                                const double v = std::max(kernel::k_min_span_ms, static_cast<double>(args[0]));
-                               m_machine.set_span_ms(v);
+                               if (m_machine.prepared()) { // before that: prepare_tape()
+                                   m_machine.set_span_ms(v);
+                               }
                                return {v};
                            }},
                            description{"The motor: the delay in ms of a head at the far end of the path (ratio 1.0), "
@@ -236,8 +238,7 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
                        "not erase a sustaining loop.",
                        MIN_FUNCTION{
                            if (m_geometry_dirty || !m_machine.prepared() || samplerate() != m_machine.samplerate()) {
-                               m_machine.prepare(samplerate(), maxspan);
-                               m_geometry_dirty = false;
+                               prepare_tape();
                            }
                            return {};
                        }};
@@ -246,8 +247,7 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
         if (!args.empty() && static_cast<double>(args[0]) > 0.0) {
             maxspan = args[0];
         }
-        m_machine.prepare(samplerate(), maxspan);
-        m_geometry_dirty = false;
+        prepare_tape();
     }
 
     samples<2> operator()(sample x) {
@@ -255,6 +255,17 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
         double right = 0.0;
         m_machine.process(x, left, right);
         return {left, right};
+    }
+
+  private:
+    // The kernel limits span to the tape it has. Without a tape yet, or with a tape that was too short
+    // until now, that is not what the attribute says: so set it again, without a glide.
+    void prepare_tape() {
+        m_machine.prepare(samplerate(), maxspan);
+        m_geometry_dirty = false;
+        m_machine.set_smooth_ms(0.0);
+        m_machine.set_span_ms(span);
+        m_machine.set_smooth_ms(smooth);
     }
 };
 

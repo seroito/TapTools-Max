@@ -197,8 +197,7 @@ class scrub : public object<scrub>, public sample_operator<3, 1> {
                        "restart must not silently throw away what has been recorded.",
                        MIN_FUNCTION{
                            if (m_geometry_dirty || !m_machine.prepared() || samplerate() != m_machine.samplerate()) {
-                               m_machine.prepare(samplerate(), static_cast<double>(maxhistory) * 1000.0);
-                               m_geometry_dirty = false;
+                               prepare_tape();
                            }
                            return {};
                        }};
@@ -207,8 +206,7 @@ class scrub : public object<scrub>, public sample_operator<3, 1> {
         if (!args.empty() && static_cast<double>(args[0]) > 0.0) {
             maxhistory = args[0];
         }
-        m_machine.prepare(samplerate(), static_cast<double>(maxhistory) * 1000.0);
-        m_geometry_dirty = false;
+        prepare_tape();
     }
 
     sample operator()(sample x, sample pos, sample semitones) {
@@ -224,6 +222,17 @@ class scrub : public object<scrub>, public sample_operator<3, 1> {
         }
         return m_machine.process(x, pos_signal ? static_cast<double>(pos) : static_cast<double>(position),
                                  pitch_signal ? static_cast<double>(semitones) : static_cast<double>(pitch));
+    }
+
+  private:
+    // The kernel limits position to the tape it has. Without a tape yet, or with a tape that was too short
+    // until now, that is not what the attribute says: so set it again, without a glide.
+    void prepare_tape() {
+        m_machine.prepare(samplerate(), static_cast<double>(maxhistory) * 1000.0);
+        m_geometry_dirty = false;
+        m_machine.set_smooth_ms(0.0);
+        m_machine.set_position_ms(position);
+        m_machine.set_smooth_ms(smooth);
     }
 };
 
