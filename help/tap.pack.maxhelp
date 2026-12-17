@@ -792,7 +792,7 @@
 				"box" : 				{
 					"maxclass" : "comment",
 					"varname" : "autohelp_top_description",
-					"text" : "The tap.pack object collects individual items (numbers and symbols) and assembles them into a list. Unlike the standard pack object, you simply tell it how many items to unpack rather than specifying a list for each item. The items may be of any type and will adapt to the list that is sent to the object's inlet. Any inlet may trigger output if desired by using the triggers attribute.",
+					"text" : "The tap.pack object collects individual items (numbers and symbols) and assembles them into a list. Unlike the standard pack object, you simply tell it how many items to pack rather than specifying a list for each item. The items may be of any type and will adapt to the list that is sent to the object's inlet. Any inlet may trigger output if desired by using the triggers attribute.",
 					"linecount" : 5,
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
