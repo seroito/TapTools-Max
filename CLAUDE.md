@@ -194,7 +194,8 @@ here. All TapTools work for them happens in this repository.
   user tests in Max 9, §10.3 what is still missing and the way for each. Keep it current with every
   change; it is the handoff between sessions.
 - **Package layout** (beyond upstream): abstractions in `patchers/`, old-name mappings in
-  `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`.
+  `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`, `jsui` scripts in
+  `javascript/` (tested without Max by `scripts/check_jsui.py`, needs node).
 - **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
   lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
   the old patchers are never changed from here (replacing objects inside them is oldbus work).

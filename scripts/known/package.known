@@ -2,16 +2,6 @@
 # The two wrappers around tap.ascii never had a page of their own; their help shows tap.ascii's.
 no reference page: tap.atoi
 no reference page: tap.itoa
-# Deleted by the author in 2014 or with the legacy tree in 2026, still used in these helps (REVIVAL 10.3)
-no such file: tap.binmodui.js in tap.fft.binmodulator~.maxhelp
-no such object: tap.decay_calc in tap.comb~.maxhelp
-no such object: tap.fft~ in tap.fft.list~.maxhelp
-no such object: tap.fft~ in tap.fft.normalize~.maxhelp
-no such object: tap.pack in tap.fft.binmodulator~.maxhelp
-no such object: tap.pack in tap.jit.proximity.maxhelp
-no such object: tap.unpack in tap.jit.colortrack.maxhelp
-no such object: tap.unpack in tap.jit.proximity.maxhelp
-no such object: tap.unpack in tap.jit.sum.maxhelp
 # The mock Max of the unit tests has no buffers, files or Jitter; tap.convolve~, tap.harmony~: tested in the kernel
 no unit test: tap.buffer.peak~
 no unit test: tap.buffer.record~

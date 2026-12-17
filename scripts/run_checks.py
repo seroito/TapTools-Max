@@ -31,6 +31,7 @@ CHECKS = [
     ['check_media_refs.py', '--paths-only', 'patchers'],
     ['check_links.py', 'help', 'docs', 'patchers'],
     ['check_java.py'],                                              # Java classes: tests, made from their source
+    ['check_jsui.py'],                                              # the jsui scripts, run without Max
     ['check_workflow.py', '.github/workflows/build.yml', '.github/workflows/fork-checks.yml', '.github/workflows/style.yml'],
     ['check_cli.py', 'scripts', 'scripts/legacy-inventory'],        # unknown options are refused
 ]

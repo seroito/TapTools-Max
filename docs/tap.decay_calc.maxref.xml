@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+
+<c74object name="tap.decay_calc" module="max" category="TapTools, Math">
+
+	<digest>
+		Calculate feedback coefficients
+	</digest>
+
+	<description>
+		Calculates the amount of feedback needed to decay over a certain amount of time for any given delay.
+	</description>
+
+	
+	<!--METADATA-->
+	<metadatalist>
+		<metadata name="author">74 Objects</metadata>
+		<metadata name="tag">TapTools</metadata>
+		<metadata name="tag">Audio</metadata>
+		<metadata name="tag">Utility</metadata>
+		<metadata name="tag">Math</metadata>
+	</metadatalist>
+
+	
+	<!--INLETS-->
+	<inletlist>
+		<inlet id="0" type="INLET_TYPE">
+			<digest>Decay time in seconds, or the messages decay and delay</digest>
+		</inlet>
+		<inlet id="1" type="INLET_TYPE">
+			<digest>Delay time in milliseconds</digest>
+		</inlet>
+	</inletlist>
+
+	<!--OUTLETS-->
+	<outletlist>
+		<outlet id="0" type="OUTLET_TYPE">
+			<digest>The feedback coefficient (linear amplitude)</digest>
+		</outlet>
+	</outletlist>
+
+
+	<!--MESSAGES-->
+	<methodlist>
+		<method name="float">
+			<arglist><arg name="time" type="float" optional="0" id="0" /></arglist>
+			<description>In the left inlet: the decay time in seconds. In the right inlet: the delay time in milliseconds. Either sends the new coefficient.</description>
+		</method>
+		<method name="decay">
+			<arglist><arg name="seconds" type="float" optional="0" id="0" /></arglist>
+			<description>Specify the decay time (in seconds) that is desired to get the correct scaling for the feedback coefficient.</description>
+		</method>
+		<method name="delay">
+			<arglist><arg name="milliseconds" type="float" optional="0" id="0" /></arglist>
+			<description>In order to calculate the feedback amount for a given decay time, the amount of delay (in ms) must be known.</description>
+		</method>
+	</methodlist>
+
+	
+	<!--SEEALSO-->
+	<seealsolist>
+		<seealso name="tap.comb~"/>
+	</seealsolist>
+
+	
+</c74object>

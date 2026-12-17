@@ -37,7 +37,7 @@ REPO = 'seroito/TapTools-Max'
 NAME, ARTIFACT = 'TapTools-Max', 'taptools-windows'
 BASE = os.path.join(ROOT, 'build', 'ci-package')
 PARTS = (NAME, 'STATUS.txt')
-FROM_COMMIT = ['help', 'docs', 'patchers', 'init', 'java-classes', 'icon.png', 'LICENSE', 'README.md']
+FROM_COMMIT = ['help', 'docs', 'patchers', 'init', 'java-classes', 'javascript', 'icon.png', 'LICENSE', 'README.md']
 
 
 def files(top):
@@ -123,7 +123,8 @@ def get(run):
     with tempfile.TemporaryDirectory() as tmp:
         new = os.path.join(tmp, 'new')
         pkg = os.path.join(new, NAME)
-        tar = output('git', '-C', ROOT, 'archive', commit, *FROM_COMMIT)
+        there = output('git', '-C', ROOT, 'ls-tree', '--name-only', commit).decode().split('\n')
+        tar = output('git', '-C', ROOT, 'archive', commit, *[p for p in FROM_COMMIT if p in there])     # older commits have fewer
         tarfile.open(fileobj=io.BytesIO(tar)).extractall(pkg, filter='data')
         zipfile.ZipFile(io.BytesIO(data)).extractall(os.path.join(pkg, 'externals'))
         template = output('git', '-C', ROOT, 'show', commit + ':package-info.json.in').decode()

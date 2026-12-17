@@ -9,13 +9,15 @@ Objects are the folders of source/projects and the abstractions in patchers/. Re
   no help / no reference page    of an object; reference pages that are not well-formed or have another name
   no unit test                   an external without *_test.cpp
   no such object                 a tap.* box in help/ or patchers/ that the package neither has nor maps (init/)
-  no such file                   a script or bpatcher file called tap.* that is not in the package
+  no such file                   a script, picture, sound, or patcher (bpatcher, pfft~, poly~) that is neither in the package
+                                 nor one of Max's own (MAX_FILES)
   wrong externals                PACKAGE only: not exactly one 64-bit Windows external per folder of source/projects
 Looked at and left: known/package.known, one line per finding as printed ("#" = comment). A line there that is no
 longer found is reported too. Pattern: LitterPower's tools/check_package.py; tap.* names: legacy-inventory.
 """
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -34,15 +36,29 @@ def boxes(patcher):
             yield from boxes(e['box']['patcher'])
 
 
+# Max 9's own files that the helps load (seen in its resources folder, 2026-12-17)
+MAX_FILES = {'helpname.js', 'helpdetails.js', 'helpstarter.js', 'demosound.maxpat', 'bball.mov', 'anton.aif', 'drumloop.aif',
+             'vibes-a1.aif'}
+LOADS = {'buffer~', 'sfplay~', 'jit.movie', 'jit.qt.movie', 'js', 'jsui', 'v8', 'v8ui', 'fpic'}       # boxes with a file as argument
+MESSAGES = {'read', 'importmovie', 'replace', 'open'}                                            # messages with a file
+FILE = re.compile(r'[^/:$]+\.(aiff?|wav|mov|mp4|bmp|png|jpg|js|maxpat|txt|xml)$', re.I)
+
+
 def names(box):
-    """(object name, file name) that this box needs, or None."""
+    """(object name, names of the files) that this box needs."""
     text = box.get('text') or ''
     words = text.split() if isinstance(text, str) else [str(t) for t in text]
-    if box.get('maxclass') == 'newobj' and words:
-        return words[0], None
-    if box.get('maxclass') in ('bpatcher', 'jsui', 'js'):
-        return None, box.get('name') or box.get('filename')
-    return None, None
+    kind = box.get('maxclass')
+    if kind == 'newobj' and words:
+        files = [w for w in words[1:] if FILE.match(w)] if words[0] in LOADS else []
+        if words[0] in ('pfft~', 'poly~') and len(words) > 1:
+            files.append(words[1] if words[1].endswith('.maxpat') else words[1] + '.maxpat')
+        return words[0], files
+    if kind == 'message':
+        return None, [w for w in words[1:] if FILE.match(w)] if words and words[0] in MESSAGES else []
+    if kind in ('bpatcher', 'jsui', 'js', 'fpic'):
+        return None, [f for f in (box.get('name') or box.get('filename') or box.get('pic'),) if f]
+    return None, []
 
 
 def patchers(top):
@@ -59,11 +75,12 @@ def check_patchers(top, have):
     for path in patchers(top):
         with open(path, encoding='utf-8') as f:
             for box in boxes(json.load(f)['patcher']):
-                obj, file = names(box)
+                obj, needs = names(box)
                 if obj and obj.startswith('tap.') and obj not in have:
                     found.add('no such object: %s in %s' % (obj, os.path.basename(path)))
-                if file and file.startswith('tap.') and file not in files and file not in have:
-                    found.add('no such file: %s in %s' % (file, os.path.basename(path)))
+                for file in needs:
+                    if file not in files and file not in have and file + '.maxpat' not in files and file.lower() not in MAX_FILES:
+                        found.add('no such file: %s in %s' % (file, os.path.basename(path)))
     return found
 
 
@@ -138,6 +155,8 @@ def self_test():
             with open(os.path.join(tmp, name), 'wb') as f:
                 f.write(data)
         inner = {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'tap.gone 1'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.gone.js'}},
+                           {'box': {'maxclass': 'newobj', 'text': 'pfft~ gone.pfft~ 1024 4'}}, {'box': {'maxclass': 'newobj', 'text': 'buffer~ b gone.aiff'}},
+                           {'box': {'maxclass': 'message', 'text': 'importmovie gone.bmp'}}, {'box': {'maxclass': 'message', 'text': 'read bball.mov'}},
                            {'box': {'maxclass': 'newobj', 'text': 'tap.a~'}}, {'box': {'maxclass': 'comment', 'text': 'tap.none'}}]}
         put('help/tap.a~.maxhelp', json.dumps({'patcher': {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'p x', 'patcher': inner}}]}}).encode())
         put('docs/tap.a~.maxref.xml', b'<c74object name="tap.b~"/>')
@@ -145,7 +164,8 @@ def self_test():
         put('externals/tap.c~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x4c\x01' + bytes(99))
         got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'})]
     want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~'},
-            {'no such object: tap.gone in tap.a~.maxhelp', 'no such file: tap.gone.js in tap.a~.maxhelp'},
+            {'no such object: tap.gone in tap.a~.maxhelp'} | {'no such file: %s in tap.a~.maxhelp' % f
+                                                             for f in ('tap.gone.js', 'gone.pfft~.maxpat', 'gone.aiff', 'gone.bmp')},
             {'not a 64-bit Windows external: tap.c~.mxe64', 'external missing: tap.d~.mxe64'}]
     print('self-test: ' + ('ok' if got == want else 'FAILED %r' % got))
     return 0 if got == want else 1
