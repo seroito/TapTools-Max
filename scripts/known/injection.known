@@ -7,3 +7,4 @@ comment	.github/pull_request_template.md	*
 not pinned	.github/workflows/style.yml	*
 patcher	patchers/tap.xml.sax.maxpat	"text" : "mxj tap_xml_sax"
 invisible	runtime-tests/README.md	red shows pass/fail live.
+patcher	patchers/tap.myip.maxpat	"text" : "mxj tap_myip"

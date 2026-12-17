@@ -1887,9 +1887,12 @@ The help patchers and reference pages are the old ones from the history; links t
 | `tap.jit.sum` (changed) | source, parent of b62bba8 (and `implementations/MaxMSP/tap.jit.sum`, 2013) | ✅ char matrices give the original's output again: `quantity <0..1>` (share of cells whose first plane is non-zero) then `location <x> <y>` (their mean column / width and mean row / height), which its own help and `tap.jit.motion2` route with `route quantity location`. The 2026 port (bf5a7cf) had output the plain sum of all values; that stays for the other cell types (the original only iterated those cell by cell). Analysis in `tap.jit.sum_presence.h` (no Max dependency); 5 min-api scenarios, one against a transcription of the original loop on random frames. The `mode` attribute of the reference page (change notification) is still not ported. Wants an open-in-Max check. |
 | `tap.jit.motion2` | abstraction, parent of b62bba8 | ✅ restored unchanged as `patchers/tap.jit.motion2.maxpat` (frame difference of a one-plane char matrix, analysed by `tap.jit.sum` with `route quantity location`, smoothed by `tap.smooth`; needs tap.jit.sum's original output, restored above). Help: its demo sources replaced, since `tap.jit.source` (an external without source anywhere in the history) and `tap.jit.grayscale` (abstraction, not restored) are gone: now toggle → `qmetro 33` → `jit.movie @moviefile bball.mov` (Max's example movie; `read` loads another, `jit.grab` for a camera) → `jit.rgb2luma` (one-plane greyscale, as tap.jit.grayscale gave). Old maxref. Wants an open-in-Max check. |
 | `tap.path` | source, parent of dba5251 (deleted as Mac-only: Carbon `FSFindFolder`) | ✅ ported for Windows and macOS, same interface: `bang`/`home`, `docs`, `prefs`, `temp`, `startup`/`boot` send that folder as a Max path (`path_nameconform`, as before; the path is the message selector, as the original's `outlet_anything`), dumpout right. Folders: home `$HOME` / `%USERPROFILE%`; docs home + `/Documents` (as the original built it); prefs `~/Library/Preferences` / `%APPDATA%`; temp the system temp folder; startup `/` / the system drive (`C:/`). No trailing separator, as before. Lookup in `tap.path_folders.h` (no Max dependency); 4 min-api scenarios for both platforms (the Windows branch first compiles in CI). Old help without the `getlicense` message (never understood by the object) and with its comment corrected (paths are no longer "stored in TapTools.lib"); maxref with correct descriptions (all five said "home folder"), `bang` and `boot` added. Wants an open-in-Max check. |
+| `tap.myip` | abstraction + Java class, BackwardsCompatibilityLib, parent of 2955894 | ✅ restored (2026-12-17): `patchers/tap.myip.maxpat` unchanged (wraps `mxj tap_myip`); the class is rewritten (`source/java/tap_myip.java`, the old source was never in the repository), because the old one only answered for the interface `en0`, the first network card of a Mac: on Windows a bang gave nothing. Same inlet, outlets (address left, interface names right), messages `bang` and `get_interfaces` and attribute `network_interface` (start value `en0`). New: without an `en0`, or if it has no address, the address the computer uses for its connections; IPv4 preferred (the old one took the first address, today often IPv6); the interfaces are read at every bang. A name the user sets is never replaced. Tests without Max: `scripts/check_java.py`. Old help with the two messages added, new maxref (there was none). Used by `kz.myip` (Kromo client and server consoles) and `myipOS09andOSX`, which create it by a script message. Needs `mxj` like tap.xml.sax. Wants an open-in-Max check. |
 
 ### 10.1 Other help and reference fixes (this fork)
 
+- `tap.counter~` `set` and `tap.elixir~` `gtime` without a number read past the end of an empty list (2026-12-17); now an error in
+  the Max Console, nothing changes. The originals were registered with A_LONG / A_FLOAT, so Max refused them. Check: `check_min_args.py`.
 - `help/tap.badge.maxpat`, the shared header of 87 help patchers: the hidden link to
   http://74objects.com/ (no answer any more) is removed (ubutton, `b 1`, `launch_browser` message).
   Its logo `help/74objects-logo128.png` had been deleted with the legacy tree in b62bba8, so the
@@ -1936,6 +1939,11 @@ unit tests on Linux only.
 15. tap.path: the help prints a path for home, docs, prefs, temp and startup (on Windows e.g.
     `C:/Users/<user>`, `.../Documents`, `.../AppData/Roaming`, `.../AppData/Local/Temp`, `C:/`).
     A Kromo console with tap.path loads without "no such object".
+16. tap.myip: the help's button shows this computer's IP address (compare with `ipconfig` in a Windows command prompt);
+    `get_interfaces` prints the names of the network cards and then "get_interfaces complete".
+17. tap.counter~ with the message `set` and tap.elixir~ with `gtime`, both without a number: an error in the Max Console, no crash.
+18. An attribute message without a value, for example `attack` to tap.adsr~: does Max stay up? (The Min-API hands an empty
+    value to the attribute; whether Max lets such a message through is not known. Save open patchers first.)
 
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
@@ -1951,6 +1959,7 @@ provide on 2026-12-02. Recheck with `scripts/legacy-inventory/tap_inventory.py` 
 | `tap.xml.sax` | 3 (3) | unheard OSC control patchers | abstraction around `mxj tap_xml_sax`, deleted in b1d37f4 | ✅ restored with its Java classes (2026-12-04); needs Java for mxj |
 | `tap.jit.motion2` | 8 (8) | `objectstotest` (unconnected test boxes) | abstraction, parent of b62bba8 | ✅ restored (2026-12-04) with `tap.smooth`, `tap.thru` and tap.jit.sum's original output (table above) |
 | `tap.path` | 44 (22) | IPOMEA Kromo client/server consoles | external, deleted in dba5251 (Mac-only path code) | ✅ ported for Windows and macOS (2026-12-04, table above). All 44 boxes get `prefs` or `home`; the path goes through a `gate 2` into `sprintf %sKromozone-Settings` (after prefs) or `sprintf %sLibrary:Preferences:KromoZone-Settings` (after home) to name a settings file. The second is an old colon-separated Mac path and cannot work on Windows; changing those boxes is work inside the patchers (oldbus) |
+| `tap.myip` | 3 (3) | `kz.myip`, `myipOS09andOSX` in the Kromo consoles (found 2026-12-17; made by script messages, so the first inventory missed it) | abstraction + Java class, parent of 2955894 | ✅ restored with a rewritten class (2026-12-17, table above). Still oldbus work: these patchers choose by `gestalt sysv` > 4096 between `tap.myip` and the Mac OS 9 object `myip`; what `gestalt` gives on Windows is not checked |
 | `tap.applescript` | 2 (2) | IPOMEA_old colour tests | external, deleted in 5614815; AppleScript is macOS only | none on Windows |
 
 **`tap.jit.motion2` and `tap.jit.sum` (found and fixed 2026-12-04).** The abstraction needs the
@@ -1958,6 +1967,16 @@ original `tap.jit.sum` output for char matrices (`quantity`, `location`), which 
 replaced by a plain sum, although its own help and reference page still show the original. The user
 chose to make `tap.jit.sum` faithful again and to replace the missing demo sources in the
 `tap.jit.motion2` help (both done, table above).
+
+**Help files that need deleted objects (found 2026-12-17, not fixed, `scripts/known/package.known`).** All are in the history:
+
+| Missing | Used in the help of | In the history |
+|---|---|---|
+| `tap.pack`, `tap.unpack` | tap.fft.binmodulator~, tap.jit.proximity, tap.jit.colortrack, tap.jit.sum | externals, deleted in a2d3a6d / fde4dc7: "now included in max as" `join` / `unjoin` |
+| `tap.fft~` | tap.fft.list~, tap.fft.normalize~ | abstraction, parent of 2955894 |
+| `tap.decay_calc` | tap.comb~ | abstraction, parent of b62bba8 |
+| `tap.binmodui.js` | tap.fft.binmodulator~ | jsui script, parent of b62bba8 |
+| `sifthelp.aiff`, `tap.jit.proximity.ex.bmp` | tap.sift~, tap.jit.proximity | sound and picture of the helps |
 
 Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
 

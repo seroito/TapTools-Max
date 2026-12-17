@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<?xml-stylesheet href="./_c74_ref.xsl" type="text/xsl"?>
+
+<c74object name="tap.myip" module="max" category="TapTools, System">
+
+	<digest>
+		Return your IP address
+	</digest>
+
+	<description>
+		The <o>tap.myip</o> object returns your current IP address in response to a bang.
+		It uses <o>mxj</o>, so a Java runtime (64-bit, version 8 or newer) must be installed.
+	</description>
+
+	<!--METADATA-->
+	<metadatalist>
+		<metadata name="author">74 Objects</metadata>
+		<metadata name="tag">TapTools</metadata>
+		<metadata name="tag">System</metadata>
+	</metadatalist>
+
+	<!--MESSAGES-->
+	<methodlist>
+		<method name="bang">
+			<arglist/>
+			<digest>Get the IP address</digest>
+			<description>Sends the address of the network interface out of the left outlet as a symbol. An IPv4
+			address is preferred. If there is none, nothing is sent and the Max Console says so.</description>
+		</method>
+		<method name="get_interfaces">
+			<arglist/>
+			<digest>List the network interfaces</digest>
+			<description>Sends the name of each network interface of the computer out of the right outlet, then
+			<m>get_interfaces complete</m>.</description>
+		</method>
+		<method name="network_interface">
+			<arglist><arg name="name" type="symbol" optional="0" id="0" /></arglist>
+			<digest>Choose the network interface</digest>
+			<description>The name of the interface whose address is returned, as listed by <m>get_interfaces</m>. The
+			start value <m>en0</m> is the first network card of a Mac. Where it does not exist or has no address
+			(on Windows, for example), the address the computer uses for its connections is returned. Any
+			other name is never replaced by another interface.</description>
+		</method>
+	</methodlist>
+
+	<!--SEEALSO-->
+	<seealsolist>
+		<seealso name="udpreceive"/>
+		<seealso name="udpsend"/>
+	</seealsolist>
+
+</c74object>
