@@ -378,34 +378,36 @@ class colorspace : public object<colorspace> {
                              description{"When on, a value in any inlet converts and outputs. When off, only "
                                          "bang (or a list) outputs."}};
 
-    message<> bang_msg{this, "bang", "Convert the stored values and output the result.",
-                       MIN_FUNCTION{
-                           output();
-                           return {};
-                       }};
+    // Threadsafe "yes": as in the original a message is answered at once, also one from the scheduler (Overdrive).
+    // Min would put it off, and lose messages when more than three wait.
+    message<threadsafe::yes> bang_msg{this, "bang", "Convert the stored values and output the result.",
+                                      MIN_FUNCTION{
+                                          output();
+                                          return {};
+                                      }};
 
-    message<> int_msg{this, "int", "Set the value of this inlet.",
-                      MIN_FUNCTION{
-                          set_value(inlet, static_cast<int>(args[0]));
-                          return {};
-                      }};
+    message<threadsafe::yes> int_msg{this, "int", "Set the value of this inlet.",
+                                     MIN_FUNCTION{
+                                         set_value(inlet, static_cast<int>(args[0]));
+                                         return {};
+                                     }};
 
-    message<> float_msg{this, "float", "Set the value of this inlet (truncated to an int).",
-                        MIN_FUNCTION{
-                            set_value(inlet, static_cast<int>(static_cast<double>(args[0])));
-                            return {};
-                        }};
+    message<threadsafe::yes> float_msg{this, "float", "Set the value of this inlet (truncated to an int).",
+                                       MIN_FUNCTION{
+                                           set_value(inlet, static_cast<int>(static_cast<double>(args[0])));
+                                           return {};
+                                       }};
 
-    message<> list_msg{this, "list", "Set all three values (any inlet) and output.",
-                       MIN_FUNCTION{
-                           for (auto i = 0u; i < args.size() && i < 3; ++i) {
-                               m_values[i] = static_cast<int>(static_cast<double>(args[i]));
-                           }
-                           if (autopack) {
-                               output();
-                           }
-                           return {};
-                       }};
+    message<threadsafe::yes> list_msg{this, "list", "Set all three values (any inlet) and output.",
+                                      MIN_FUNCTION{
+                                          for (auto i = 0u; i < args.size() && i < 3; ++i) {
+                                              m_values[i] = static_cast<int>(static_cast<double>(args[i]));
+                                          }
+                                          if (autopack) {
+                                              output();
+                                          }
+                                          return {};
+                                      }};
 
     // Values at creation, as in the original.
     colorspace_detail::triple m_values{1, 1, 1};

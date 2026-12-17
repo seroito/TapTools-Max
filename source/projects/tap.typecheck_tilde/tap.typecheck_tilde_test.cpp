@@ -80,3 +80,10 @@ SCENARIO("tap.typecheck~ passes the signal through unchanged") {
     REQUIRE(static_cast<double>(my_object(0.5)) == APPROX(0.5));
     REQUIRE(static_cast<double>(my_object(-1.0)) == APPROX(-1.0));
 }
+
+// Answered at once, also from the scheduler: Min puts off (and may lose) messages that are not threadsafe::yes.
+static_assert(std::is_same_v<decltype(typecheck_tilde::bang_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck_tilde::int_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck_tilde::float_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck_tilde::list_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck_tilde::anything_msg), message<threadsafe::yes>>);

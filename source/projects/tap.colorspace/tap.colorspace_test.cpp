@@ -112,3 +112,9 @@ SCENARIO("tap.colorspace inlets, autopack and output types") {
         REQUIRE(static_cast<int>(msg[2]) == 50);
     }
 }
+
+// Answered at once, also from the scheduler: Min puts off (and may lose) messages that are not threadsafe::yes.
+static_assert(std::is_same_v<decltype(colorspace::bang_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(colorspace::int_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(colorspace::float_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(colorspace::list_msg), message<threadsafe::yes>>);

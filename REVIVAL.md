@@ -1907,6 +1907,10 @@ The help patchers and reference pages are the old ones from the history; links t
   - `tap.noise~`: `deviation` 0 is not allowed by `std::normal_distribution`; scaled by hand now, same values.
   - A Min `timer<>` that is still set when the object is deleted can call freed memory: `tap.bloom`, `tap.gardener`, `tap.tune~`,
     `tap.sift~`, `tap.delay`, `tap.303.seq~`, `tap.808.seq~` stop it in their destructor. Check: `check_min_args.py`.
+- `tap.typecheck`, `tap.typecheck~`, `tap.colorspace`, `tap.decibels~` (2026-12-17): messages from the scheduler (e.g. `metro` with Overdrive on) are
+  answered at once again, as in the originals (`message<threadsafe::yes>`). Min's default puts them off to the main thread in a queue with
+  room for 3 messages of a kind; a 4th that arrives before is dropped without a word (`c74_min_message.h`, `fifo{ 2 }` + `try_enqueue`,
+  measured). `tap.path` keeps Min's way (it asks the file system). Open: the other objects of this package have Min's default, see §10.3.
 - `help/tap.badge.maxpat`, the shared header of 87 help patchers: the hidden link to
   http://74objects.com/ (no answer any more) is removed (ubutton, `b 1`, `launch_browser` message).
   Its logo `help/74objects-logo128.png` had been deleted with the legacy tree in b62bba8, so the
@@ -1971,6 +1975,7 @@ unit tests on Linux only.
 23. The helps of tap.jit.proximity (picture and distances), tap.jit.colortrack, tap.jit.sum, tap.comb~ (the feedback number follows the decay
     time), tap.fft.list~, tap.fft.normalize~, tap.sift~ (its sound loads): no "no such object" and no missing file in the console.
 24. Helps of tap.fft~ / tap.ifft~: a sound file comes through both unchanged apart from the level; tap.decay_calc: 3 s at 100 ms gives 0.794.
+25. Overdrive on, `metro 1` into a counter into tap.typecheck (its int outlet into a second counter): both counts stay the same.
 
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
@@ -1998,6 +2003,10 @@ chose to make `tap.jit.sum` faithful again and to replace the missing demo sourc
 **Help files that needed deleted objects:** all restored on 2026-12-17 (§10 table, §10.1). No help or patcher of the package names a tap.*
 object or a file that is not there (`check_package.py`). The history holds more retired objects that nothing here uses (e.g. `tap.gate~`,
 `tap.lfo~`, `tap.ramp~`, the `tap.plug.*` family, the `*ui` scripts); each can come back the same way when a patcher needs it.
+
+**Open (2026-12-17): messages lost with Overdrive on.** About 90 objects of this package use Min's default queue (§10.1) and can drop messages that
+come fast from the scheduler. Not all may answer at once (their DSP state is shared with the audio thread), but the queue could hold more:
+a corrected copy of the Min-API header at build time, as `scripts/mock_clock.cmake` does for the tests. The user decides.
 
 Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
 

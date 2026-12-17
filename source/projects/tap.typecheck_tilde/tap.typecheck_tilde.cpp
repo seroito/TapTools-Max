@@ -37,43 +37,45 @@ class typecheck_tilde : public object<typecheck_tilde>, public sample_operator<1
     outlet<> m_list{this, "(list) legal-list Output"};
     outlet<> m_dump{this, "dumpout"};
 
-    message<> bang_msg{this, "bang", "Output a bang from the bang outlet.",
-                       MIN_FUNCTION{
-                           m_bang.send("bang");
-                           return {};
-                       }};
+    // Threadsafe "yes": as in the original a message is answered at once, also one from the scheduler (Overdrive).
+    // Min would put it off, and lose messages when more than three wait.
+    message<threadsafe::yes> bang_msg{this, "bang", "Output a bang from the bang outlet.",
+                                      MIN_FUNCTION{
+                                          m_bang.send("bang");
+                                          return {};
+                                      }};
 
-    message<> int_msg{this, "int", "Output the int from the int outlet.",
-                      MIN_FUNCTION{
-                          m_int.send(static_cast<long>(args[0]));
-                          return {};
-                      }};
+    message<threadsafe::yes> int_msg{this, "int", "Output the int from the int outlet.",
+                                     MIN_FUNCTION{
+                                         m_int.send(static_cast<long>(args[0]));
+                                         return {};
+                                     }};
 
-    message<> float_msg{this, "float", "Output the float from the float outlet.",
-                        MIN_FUNCTION{
-                            m_float.send(static_cast<double>(args[0]));
-                            return {};
-                        }};
+    message<threadsafe::yes> float_msg{this, "float", "Output the float from the float outlet.",
+                                       MIN_FUNCTION{
+                                           m_float.send(static_cast<double>(args[0]));
+                                           return {};
+                                       }};
 
-    message<> list_msg{this, "list", "Output the list from the legal-list outlet.",
-                       MIN_FUNCTION{
-                           send_list(m_list, args);
-                           return {};
-                       }};
+    message<threadsafe::yes> list_msg{this, "list", "Output the list from the legal-list outlet.",
+                                      MIN_FUNCTION{
+                                          send_list(m_list, args);
+                                          return {};
+                                      }};
 
     // Min passes the selector as the first atom of an 'anything' message.
-    message<> anything_msg{this, "anything",
-                           "A symbol alone goes out the symbol outlet, a symbol with arguments "
-                           "out the list outlet.",
-                           MIN_FUNCTION{
-                               if (args.size() == 1) {
-                                   m_symbol.send(args);
-                               }
-                               else {
-                                   m_message.send(args);
-                               }
-                               return {};
-                           }};
+    message<threadsafe::yes> anything_msg{this, "anything",
+                                          "A symbol alone goes out the symbol outlet, a symbol with arguments "
+                                          "out the list outlet.",
+                                          MIN_FUNCTION{
+                                              if (args.size() == 1) {
+                                                  m_symbol.send(args);
+                                              }
+                                              else {
+                                                  m_message.send(args);
+                                              }
+                                              return {};
+                                          }};
 
     sample operator()(sample x) { return x; }
 

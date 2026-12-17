@@ -177,11 +177,14 @@ class decibels : public object<decibels>, public sample_operator<1, 1> {
     argument<atom> mode_arg{this, "mode", "Initial mode: a TapTools 1.x mode number (0-7) or a mode name.",
                             MIN_ARGUMENT_FUNCTION{ mode = mode_from(atoms{arg}); }};
 
-    message<> number{this, "number", "Convert a single value and output it as a float.",
-                     MIN_FUNCTION{
-                         m_out_float.send(decibels_detail::convert(m_mode_number, static_cast<double>(args[0])));
-                         return {};
-                     }};
+    // Threadsafe "yes": as in the original a message is answered at once, also one from the scheduler (Overdrive).
+    // Min would put it off, and lose messages when more than three wait.
+    message<threadsafe::yes> number{
+        this, "number", "Convert a single value and output it as a float.",
+        MIN_FUNCTION{
+            m_out_float.send(decibels_detail::convert(m_mode_number, static_cast<double>(args[0])));
+            return {};
+        }};
 
     sample operator()(sample x) { return decibels_detail::convert(m_mode_number, x); }
 };

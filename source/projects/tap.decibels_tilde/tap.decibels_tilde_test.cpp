@@ -62,3 +62,6 @@ SCENARIO("tap.decibels~ modes by name and by TapTools 1.x number") {
         }
     }
 }
+
+// Answered at once, also from the scheduler: Min puts off (and may lose) messages that are not threadsafe::yes.
+static_assert(std::is_same_v<decltype(decibels::number), message<threadsafe::yes>>);

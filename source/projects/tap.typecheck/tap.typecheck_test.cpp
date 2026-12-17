@@ -71,3 +71,10 @@ SCENARIO("tap.typecheck routes each message type to its own outlet") {
     my_object.anything_msg(atoms{symbol("foo"), 1, 2});
     REQUIRE(receiving_outlet(my_object) == k_msg);
 }
+
+// Answered at once, also from the scheduler: Min puts off (and may lose) messages that are not threadsafe::yes.
+static_assert(std::is_same_v<decltype(typecheck::bang_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck::int_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck::float_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck::list_msg), message<threadsafe::yes>>);
+static_assert(std::is_same_v<decltype(typecheck::anything_msg), message<threadsafe::yes>>);
