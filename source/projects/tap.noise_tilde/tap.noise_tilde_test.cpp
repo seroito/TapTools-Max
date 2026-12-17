@@ -298,3 +298,42 @@ SCENARIO("tap.noise~ clamps the gaussian deviation to its documented range") {
         }
     }
 }
+
+SCENARIO("tap.noise~ with a deviation of 0 is exactly the mean") {
+    ext_main(nullptr);
+
+    GIVEN("a gaussian instance without deviation") {
+        test_wrapper<noise> an_instance;
+        noise&              my_object = an_instance;
+        my_object.mode                = "gauss";
+        my_object.mean                = 0.25;
+        my_object.deviation           = 0.0;
+
+        THEN("every sample is the mean") {
+            for (int i = 0; i < 100; ++i) {
+                REQUIRE(my_object() == 0.25);
+            }
+        }
+    }
+}
+
+SCENARIO("tap.noise~ scales the gaussian values like std::normal_distribution") {
+    ext_main(nullptr);
+
+    GIVEN("a gaussian instance with a fixed seed") {
+        test_wrapper<noise> an_instance;
+        noise&              my_object = an_instance;
+        my_object.mode                = "gauss";
+        my_object.mean                = 0.5;
+        my_object.deviation           = 0.1;
+        my_object.seed                = 7;
+
+        THEN("the sequence is the one of the standard library") {
+            std::mt19937                     rng{7};
+            std::normal_distribution<double> reference{0.5, 0.1};
+            for (int i = 0; i < 1000; ++i) {
+                REQUIRE(std::abs(my_object() - reference(rng)) < 1e-15);
+            }
+        }
+    }
+}

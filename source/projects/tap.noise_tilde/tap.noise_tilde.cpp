@@ -118,7 +118,7 @@ class noise : public object<noise>, public sample_operator<0, 1> {
 
     sample operator()() {
         if (m_color == gauss) {
-            return m_normal(m_rng); // mean/deviation define the level; gain is not applied
+            return m_normal(m_rng) * m_deviation + m_mean; // mean/deviation define the level; gain is not applied
         }
 
         // White-noise source via LCG, scaled to the range (-1, 1).
@@ -156,7 +156,9 @@ class noise : public object<noise>, public sample_operator<0, 1> {
     }
 
   private:
-    void rebuild_normal() { m_normal = std::normal_distribution<double>(m_mean, m_deviation); }
+    // m_normal stays the standard distribution and the output is scaled: std::normal_distribution does
+    // the same inside, but does not allow a deviation of 0, which here means "exactly the mean".
+    void rebuild_normal() { m_normal.reset(); }
 };
 
 MIN_EXTERNAL(noise);
