@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Is the package whole: every object documented and tested, every tap.* box in a patcher there, every file it loads?
+
+Usage:  check_package.py                 this repository (the sources)
+        check_package.py PACKAGE         a built package for Windows as well (get_package.py runs this)
+        check_package.py --self-test
+
+Objects are the folders of source/projects and the abstractions in patchers/. Reported (exit status 1):
+  no help / no reference page    of an object; reference pages that are not well-formed or have another name
+  no unit test                   an external without *_test.cpp
+  no such object                 a tap.* box in help/ or patchers/ that the package neither has nor maps (init/)
+  no such file                   a script or bpatcher file called tap.* that is not in the package
+  wrong externals                PACKAGE only: not exactly one 64-bit Windows external per folder of source/projects
+Looked at and left: known/package.known, one line per finding as printed ("#" = comment). A line there that is no
+longer found is reported too. Pattern: LitterPower's tools/check_package.py; tap.* names: legacy-inventory.
+"""
+import json
+import os
+import struct
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(HERE, 'legacy-inventory'))
+import tap_inventory  # noqa: E402
+
+
+def boxes(patcher):
+    for e in patcher.get('boxes', []):
+        yield e['box']
+        if 'patcher' in e['box']:
+            yield from boxes(e['box']['patcher'])
+
+
+def names(box):
+    """(object name, file name) that this box needs, or None."""
+    text = box.get('text') or ''
+    words = text.split() if isinstance(text, str) else [str(t) for t in text]
+    if box.get('maxclass') == 'newobj' and words:
+        return words[0], None
+    if box.get('maxclass') in ('bpatcher', 'jsui', 'js'):
+        return None, box.get('name') or box.get('filename')
+    return None, None
+
+
+def patchers(top):
+    for part in ('help', 'patchers'):
+        for d, _, fs in sorted(os.walk(os.path.join(top, part))):
+            for f in sorted(fs):
+                if f.endswith(('.maxhelp', '.maxpat')):
+                    yield os.path.join(d, f)
+
+
+def check_patchers(top, have):
+    files = {f for d, _, fs in os.walk(top) if '.git' not in d and 'build' not in d.split(os.sep) for f in fs}
+    found = set()
+    for path in patchers(top):
+        with open(path, encoding='utf-8') as f:
+            for box in boxes(json.load(f)['patcher']):
+                obj, file = names(box)
+                if obj and obj.startswith('tap.') and obj not in have:
+                    found.add('no such object: %s in %s' % (obj, os.path.basename(path)))
+                if file and file.startswith('tap.') and file not in files and file not in have:
+                    found.add('no such file: %s in %s' % (file, os.path.basename(path)))
+    return found
+
+
+def check_docs(top, objects):
+    found = set()
+    for o in objects:
+        if not os.path.exists(os.path.join(top, 'help', o + '.maxhelp')):
+            found.add('no help: ' + o)
+        page = os.path.join(top, 'docs', o + '.maxref.xml')
+        if not os.path.exists(page):
+            found.add('no reference page: ' + o)
+            continue
+        try:
+            name = ET.parse(page).getroot().get('name')
+            if name != o:
+                found.add('reference page of %s is for %s' % (o, name))
+        except ET.ParseError as e:
+            found.add('reference page of %s: %s' % (o, e))
+    return found
+
+
+def is_windows_x64(path):
+    with open(path, 'rb') as f:
+        head = f.read(4096)
+    if head[:2] != b'MZ' or len(head) < 64:
+        return False
+    at = struct.unpack_from('<I', head, 60)[0]
+    return head[at:at + 6] == b'PE\0\0\x64\x86'
+
+
+def check_externals(top, externals):
+    folder = os.path.join(top, 'externals')
+    there = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+    want = {e + '.mxe64' for e in externals}
+    return ({'external missing: ' + f for f in want - there} | {'not an external of this package: ' + f for f in there - want}
+            | {'not a 64-bit Windows external: ' + f for f in want & there if not is_windows_x64(os.path.join(folder, f))})
+
+
+def main(argv):
+    if len(argv) > 1 or any(a.startswith('-') or not os.path.isdir(a) for a in argv):
+        print(__doc__)
+        return 2
+    top = os.path.abspath(argv[0]) if argv else ROOT
+    projects = os.path.join(ROOT, 'source', 'projects')
+    externals = {d.replace('_tilde', '~') for d in os.listdir(projects) if os.path.isdir(os.path.join(projects, d))}
+    abstractions = {f[:-7] for f in os.listdir(os.path.join(top, 'patchers')) if f.endswith('.maxpat')}
+    have, mapped = tap_inventory.package_names(ROOT)
+    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped))
+    if argv:
+        found |= check_externals(top, externals)
+    else:
+        found |= {'no unit test: ' + d.replace('_tilde', '~') for d in os.listdir(projects)
+                  if not any(f.endswith('_test.cpp') for f in os.listdir(os.path.join(projects, d)))}
+    with open(os.path.join(HERE, 'known', 'package.known'), encoding='utf-8') as f:
+        known = {line.split('#')[0].strip() for line in f} - {''}
+    if argv:
+        known = {k for k in known if not k.startswith('no unit test')}
+    new, gone = sorted(found - known), sorted(known - found)
+    for line in new:
+        print(line)
+    for line in gone:
+        print('in known/package.known but fine now, remove it: ' + line)
+    print('%d externals, %d abstractions, %d findings (%d more known)' % (len(externals), len(abstractions), len(new) + len(gone), len(known & found)))
+    return 1 if new or gone or not externals else 0
+
+
+def self_test():
+    with tempfile.TemporaryDirectory() as tmp:
+        for d in ('help', 'docs', 'patchers', 'externals'):
+            os.mkdir(os.path.join(tmp, d))
+        def put(name, data):
+            with open(os.path.join(tmp, name), 'wb') as f:
+                f.write(data)
+        inner = {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'tap.gone 1'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.gone.js'}},
+                           {'box': {'maxclass': 'newobj', 'text': 'tap.a~'}}, {'box': {'maxclass': 'comment', 'text': 'tap.none'}}]}
+        put('help/tap.a~.maxhelp', json.dumps({'patcher': {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'p x', 'patcher': inner}}]}}).encode())
+        put('docs/tap.a~.maxref.xml', b'<c74object name="tap.b~"/>')
+        put('externals/tap.a~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x64\x86' + bytes(99))
+        put('externals/tap.c~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x4c\x01' + bytes(99))
+        got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'})]
+    want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~'},
+            {'no such object: tap.gone in tap.a~.maxhelp', 'no such file: tap.gone.js in tap.a~.maxhelp'},
+            {'not a 64-bit Windows external: tap.c~.mxe64', 'external missing: tap.d~.mxe64'}]
+    print('self-test: ' + ('ok' if got == want else 'FAILED %r' % got))
+    return 0 if got == want else 1
+
+
+if __name__ == '__main__':
+    sys.exit(self_test() if sys.argv[1:] == ['--self-test'] else main(sys.argv[1:]))

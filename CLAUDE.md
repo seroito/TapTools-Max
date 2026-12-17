@@ -198,16 +198,24 @@ here. All TapTools work for them happens in this repository.
 - **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
   lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
   the old patchers are never changed from here (replacing objects inside them is oldbus work).
-- **Message types** (2026-12-16): `scripts/check_method_types.py [--none-ok] source` compares raw `class_addmethod`
-  registrations with their handlers (CI: `fork-checks.yml`, a file of the fork). Today there are none: the Min-API
-  checks its messages when compiling. The same file is in all the user's Max projects; keep the copies the same.
-- **Links and patchers as text** (2026-12-16): `scripts/check_links.py help docs patchers` (known dead addresses in `scripts/known/links.known`,
-  missing local files; `--online` asks every address, before a release) and `scripts/patcher_text.py` (`show`, `diff`, `trace [--up]`:
-  what a box sends on, in Max's order). CI: `fork-checks.yml`. Same files in the user's other Max projects: change all copies.
-- **Security and workflows** (2026-12-16): `scripts/check_injection.py [--claude]` (hidden instructions, planted commands, actions not pinned
-  to a commit; reviewed places in `scripts/known/injection.known`; before every push and at session start) and `scripts/check_workflow.py
-  .github/workflows/*.yml` (mistakes that fail silently). CI: `fork-checks.yml`. Same files in the user's other Max projects: change all
-  copies. `style.yml` is upstream's and stays as it is. After a merge from upstream pin changed actions again.
+- **All checks and tests in one command** (2026-12-17): `python3 scripts/run_checks.py` before every push (in the background: it also
+  builds and runs every unit test with AddressSanitizer, Linux, in `build/local/asan`; `--quick` without them); CI runs the same
+  (`fork-checks.yml`, a file of the fork). At the start of a session also `scripts/check_injection.py --claude`. A finding is either fixed
+  or goes with its reason into `scripts/known/`. A new check goes into the list in `run_checks.py`.
+  - Shared by all the user's Max projects, keep the copies the same: check_injection, check_workflow, check_links, check_method_types,
+    patcher_text, patcher_design, check_cli, check_windows, check_fonts, check_media_refs (JamomaCore `port-tools/`); check_argc, check_alloc_pairs,
+    check_patcher_structure (the fuller ones of LitterPower `tools/`).
+  - This project's own: `check_min_args.py` (a Min message that reads a value that may not have been sent), `check_package.py` (help, reference
+    page and unit test per object; tap.* boxes and files that do not exist; `known/package.known`), `check_java.py` (below).
+  - `style.yml` is upstream's and stays as it is. After a merge from upstream pin changed actions again.
+  - Not taken over: the look and layout checks of the user's own packages (light style, package layout, bent cords): this package has upstream's look.
+- **Package for the user** (2026-12-17): `python3 scripts/get_package.py RUN` puts the externals of a green "build" run together with the help,
+  docs etc. of its commit, checks it and makes it the current one: always `build/ci-package/TapTools-Max`, `STATUS.txt` beside it names
+  the build, the ones before are in `build/ci-package/old/<run>`. Windows off the screen and Mac-only fonts are corrected in this copy only.
+  Other local builds are in `build/local/`. The user must move the old package out of Max's `Packages` before copying: on 2026-12-09 the new
+  one was merged into the old one and 98 of 103 externals stayed old.
+- **Java classes** (mxj): source in `source/java/` (tests and stand-ins for Max's max.jar beside it), compiled for Java 8 into
+  `java-classes/`. After a change `python3 scripts/check_java.py --write`, then without `--write`. tap_xml_sax has no source.
 - **Patch tools:** `scripts/legacy-inventory/patch_tools.py` — `objects FILE...` (object classes in a
   patcher), `wiring FILE [--name NAME]` (patch cords, JSON and Max 4 patchers), `strip-electrotap SRC
   DST` (old help without the dead electrotap.com menu). Old files come from the git history

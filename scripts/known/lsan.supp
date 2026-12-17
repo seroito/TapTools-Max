@@ -1,0 +1,3 @@
+# Leaks of the unit tests that are not ours (run_checks.py).
+# Max keeps its symbols for ever, and so does the stand-in for Max in the Min-API's tests
+leak:gensym
