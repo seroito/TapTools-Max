@@ -128,3 +128,21 @@ SCENARIO("tap.counter~ reset restores init_value") {
         }
     }
 }
+
+SCENARIO("tap.counter~ set without a number changes nothing") {
+    ext_main(nullptr);
+
+    GIVEN("an instance whose count was set to 100") {
+        test_wrapper<counter> an_instance;
+        counter&              my_object = an_instance;
+        my_object.set(atoms{100});
+
+        WHEN("set arrives without an argument") {
+            my_object.set(atoms{});
+
+            THEN("the count goes on from 100") {
+                REQUIRE(static_cast<double>(my_object(1.0)) == 101.0);
+            }
+        }
+    }
+}

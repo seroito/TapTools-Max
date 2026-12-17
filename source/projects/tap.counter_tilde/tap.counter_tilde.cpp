@@ -38,6 +38,10 @@ class counter : public object<counter>, public sample_operator<1, 1> {
 
     message<> set{this, "set", "Set the current count.",
                   MIN_FUNCTION{
+                      if (args.empty()) { // the original's A_LONG: Max refused it without a number
+                          cerr << "set: expected a number" << endl;
+                          return {};
+                      }
                       m_stored = static_cast<int>(args[0]);
                       return {};
                   }};

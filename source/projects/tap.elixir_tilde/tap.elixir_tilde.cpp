@@ -61,6 +61,10 @@ class elixir : public object<elixir>, public vector_operator<> {
 
     message<> gtime{this, "gtime", "Set a global slew time (ms) for all channels.",
                     MIN_FUNCTION{
+                        if (args.empty()) { // the original's A_FLOAT: Max refused it without a number
+                            cerr << "gtime: expected a time in ms" << endl;
+                            return {};
+                        }
                         m_gtime = args[0];
                         for (int i = 0; i < k_max; ++i) {
                             m_time[i] = (m_gtime > 0.0) ? m_gtime : 0.0;

@@ -135,3 +135,23 @@ SCENARIO("tap.elixir~ takes a per-channel slew time from a list") {
         }
     }
 }
+
+SCENARIO("tap.elixir~ gtime without a time changes nothing") {
+    ext_main(nullptr);
+
+    GIVEN("channel 0 on, no slew") {
+        test_wrapper<elixir> an_instance;
+        elixir&              my_object = an_instance;
+        my_object.m_int(atoms{1}, 0);
+
+        WHEN("gtime arrives without an argument") {
+            my_object.gtime(atoms{});
+
+            THEN("channel 0 still passes at once") {
+                for (double s : mix(my_object, 0.5, 1.0)) {
+                    REQUIRE(std::abs(s - 0.5 * k_master) < 1e-12);
+                }
+            }
+        }
+    }
+}
