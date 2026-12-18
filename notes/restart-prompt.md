@@ -10,17 +10,15 @@ Continue the TapTools-Max fork (TapTools externals for 64-bit Max 9, Windows fir
 <!-- STATE NOW: the only place for the current state. Rewrite it on "prepare for restart" and "save state"; history goes to
 REVIVAL.md section 10, never here. At most 12 lines. -->
 State now (2026-12-18):
-- PUSHED: 3517a93. Build 50055494587 (ff91987) is in build/ci-package/TapTools-Max, all green; nothing tested by me yet.
-- NOT COMMITTED (run_checks.py --quick: 33 commands, 0 failed): the 12 jsui controls + tap.biquad_calc.js back (javascript/, 10 helps, media/,
-  check_jsui.py, check_package.py, get_package.py copies media/, REVIVAL item 27). Readability done: scripts/fix_help_contrast.py (in
-  run_checks.py; themes in scripts/known/max9-themes.json) recoloured about 880 texts in help/ and patchers/, 0 unreadable in all 30 themes,
-  only colours changed (copies from before in build/local/*-before-contrast/); REVIVAL §10.1 + item 28, CLAUDE.md. My Max shows dark-lazurite.
+- PUSHED: d5ac154 (12 jsui controls + tap.biquad_calc.js back, with helps, media/, check_jsui.py) and a2c5daf (every help text readable in
+  every Max 9 theme: scripts/fix_help_contrast.py, about 880 texts recoloured). Their build 50274486157 was running; older package
+  50055494587 still in build/ci-package/TapTools-Max. My Max shows dark-lazurite.
+- NOT COMMITTED: patcher_design.py knows dark-lazurite and frgb (REVIVAL §10.1); JamomaCore, ag.granular take it over in their sessions.
   Untracked TapTools-Max.code-workspace: my editor file, not ours.
-- THEN: with my OK commit and push; when its build is green: CURRENT in build/local/testcases/make_test_cases.py = that run, --merge, four
-  checks (rows T1-40..50 in it; T1-50 now "help texts readable"), get_package.py RUN, then give me the steps for T1-01.
+- THEN: when 50274486157 is green: CURRENT in build/local/testcases/make_test_cases.py = that run, --merge, four checks (rows T1-40..50;
+  T1-50 "help texts readable"), get_package.py RUN, then give me the steps for T1-01.
 - TO TEST BY ME: T1-01 to T1-50 with the new build (not the older 50055494587 package).
-- OPEN: no full local run of the unit tests on ff91987 (GCC crashed twice at random; memtest86+ advised). Other projects' sessions:
-  patcher_design.py defaults to follow-live and ignores frgb (global CLAUDE.md).
+- OPEN: no full local run of the unit tests on ff91987 (GCC crashed twice at random; memtest86+ advised).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repository); their real values are in the

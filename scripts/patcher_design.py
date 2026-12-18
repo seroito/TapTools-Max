@@ -22,7 +22,8 @@ survey   Every patcher of every .maxpat/.maxhelp below the given paths, subpatch
 themes   Extracts the colours this tool needs from Max 9's resources/interfaces/themes/*.maxtheme and, if given,
          the user's own theme file (followlivetheme.maxtheme: the theme Max builds when it follows Ableton
          Live) into OUT.json, so the survey runs without a Max installation (CI). Without --themes the survey
-         uses the built-in table (default, light, follow-live of 2026-12-11).
+         uses the built-in table (default, light, follow-live of 2026-12-11, dark-lazurite: the theme the user's Max 9
+         shows, 2026-12-18; render draws it unless --theme says otherwise).
 render   Draws one patcher (--sub "p panel" steps into subpatchers, repeatable) as this model predicts Max 9
          draws it, with the real fonts: --fonts DIR, else MAX_FONTS_DIR, else a Windows or macOS font folder it finds
          (without any: a warning, and texts may look cut off):
@@ -39,7 +40,8 @@ The colour model (Max 9 refpages jbox.maxref.xml and the theme files; open point
     and syntax_attrargcolor for their values; with it off textcolor_inverse.
     Fill: box "bgcolor" or "bgfillcolor", else the style, else the theme's bgcolor.
   - message: text textcolor, else textcolor_inverse; fill bgfillcolor/bgcolor, else theme bgfillcolor.
-  - comment: text textcolor, else the style, else the theme's textcolor; behind it its own bgcolor if opaque,
+  - comment: text textcolor (files of Max 5-7: also frgb, the legacy alias; judged both with and without it, as it
+    is not settled whether Max 9 reads it), else the style, else the theme's textcolor; behind it its own bgcolor if opaque,
     else the first panel/painting box below it, else the patcher background.
   - drawing order: a box later in the "boxes" list is drawn further BACK (Max 9's own help files: every panel
     holding text comes after that text, 582 of 582); the background layer ("background" 1, jcom.ui) is below
@@ -82,7 +84,17 @@ BUILTIN_THEMES = {
         'live_control_bg': [0.039, 0.094, 0.114], 'live_control_fg_off': [0.839, 0.792, 0.659],
         'syntax_objectcolor': [0.97, 0.77, 0.43], 'syntax_attributecolor': [0.31, 0.83, 0.76],
         'syntax_attrargcolor': [1.0, 0.65, 0.57], 'syntax_objargcolor': [0.85, 0.79, 0.62]},
+    # the user's Max 9 shows this theme (its preferences: colortheme dark-lazurite; followlivetheme 1 is set too, but
+    # calibration screenshots of 2026-12-13 measured lazurite's page #28333e and box fill #17242e; user, 2026-12-18)
+    'dark-lazurite': {
+        'textcolor': [0.8, 0.8, 0.8], 'textcolor_inverse': [0.9, 0.9, 0.9], 'bgcolor': [0.09, 0.14, 0.18],
+        'locked_bgcolor': [0.155, 0.2, 0.245], 'editing_bgcolor': [0.155, 0.2, 0.245],
+        'bgfillcolor': [0.143, 0.178, 0.209], 'live_control_bg': [0.174, 0.215, 0.257],
+        'live_control_fg_off': [0.8, 0.8, 0.8], 'syntax_objectcolor': [0.957, 0.766, 0.453],
+        'syntax_attributecolor': [0.575, 0.747, 1.0], 'syntax_attrargcolor': [0.988, 0.773, 0.724],
+         'syntax_objargcolor': [0.9, 0.9, 0.9]},
 }
+DEFAULT_THEME = 'dark-lazurite'     # what the user sees; render's default
 THEME_KEYS = ['textcolor', 'textcolor_inverse', 'bgcolor', 'locked_bgcolor', 'editing_bgcolor',
               'syntax_objectcolor', 'syntax_attributecolor', 'syntax_attrargcolor', 'syntax_objargcolor']
 UI_DEFAULT = [0.933, 0.933, 0.933, 1.0]     # jcom.ui's bgcolor default (Jamoma jcom.ui.cpp)
@@ -313,6 +325,27 @@ def text_colours(patcher, boxes, i, style, th, view, syntax=True):
     return [(th[tslot], bg, bg_theme)]
 
 
+# Legacy aliases of the text colour (Max 9 refpages comment and flonum: frgba is a "legacy RGB alias for the textcolor";
+# files of Max 5-7 save it as frgb, often without textcolor). Whether Max 9 still reads it from a file is not settled
+# (calibrate): the survey judges such a box both ways (2026-12-18, TapTools-Max: 633 comments with only frgb).
+LEGACY_TEXT = {'comment': ('frgb', 'frgba'), 'flonum': ('frgb', 'frgba')}
+
+
+def readings(patcher, boxes, i, style, th, view, syntax=True):
+    """text_colours of boxes[i], and again with its legacy frgb/frgba as textcolor if it has one and no textcolor."""
+    b = boxes[i]
+    out = text_colours(patcher, boxes, i, style, th, view, syntax)
+    if 'textcolor' not in b:
+        for k in LEGACY_TEXT.get(b.get('maxclass'), ()):
+            if color(b.get(k)):
+                b['textcolor'] = b[k]
+                try:
+                    out = out + text_colours(patcher, boxes, i, style, th, view, syntax)
+                finally:
+                    del b['textcolor']
+    return out
+
+
 def font_px(box, patcher):
     return float(box.get('fontsize', patcher.get('default_fontsize', 12.0)))
 
@@ -447,14 +480,17 @@ class Survey:
                     continue
                 worst = None
                 for name, th in self.themes.items():
-                    for fg, bg, theme_pair in text_colours(patcher, boxes, i, style, th, view, self.syntax):
+                    low = None
+                    for fg, bg, theme_pair in readings(patcher, boxes, i, style, th, view, self.syntax):
                         if theme_pair:
                             continue        # the theme's own pair: the theme's business
                         q = ratio(fg, bg)
-                        if q < need:
-                            self.low_theme[name] += 1
-                            if worst is None or q < worst[0]:
-                                worst = (q, name, fg, bg)
+                        if q < need and (low is None or q < low[0]):
+                            low = (q, name, fg, bg)
+                    if low:
+                        self.low_theme[name] += 1
+                        if worst is None or low[0] < worst[0]:
+                            worst = low
                 if worst:
                     self.low.append((round(worst[0], 2), worst[1], path, where, view, c,
                                      str(b.get('text', ''))[:50], hexc(worst[2]), hexc(worst[3]), b.get('id')))
@@ -621,7 +657,7 @@ def render_main(args):
     except ImportError:
         sys.stderr.write('render needs Pillow (python3-pil)\n')
         return 1
-    themes_file, theme, view, fonts, subs, style_dirs, minimum, rest = None, 'follow-live', 'locked', None, [], [], \
+    themes_file, theme, view, fonts, subs, style_dirs, minimum, rest = None, DEFAULT_THEME, 'locked', None, [], [], \
         4.5, []
     it = iter(args)
     for a in it:
@@ -1011,6 +1047,17 @@ def self_test():
                  'textcolor': [0, 0, 0, 1]}}]}, 't.maxpat', 't', False)
     expect('survey finds low contrast', len(s.low) == 1 and s.low[0][6] == 'grey on white')
     expect('survey finds overlap', len(s.overlaps) == 1)
+    # the user's theme is built in and the default of render (user, 2026-12-18: "my theme is not follow live")
+    expect("the user's theme is built in", DEFAULT_THEME == 'dark-lazurite' and DEFAULT_THEME in th)
+    expect('lazurite page as measured (#28333e)', hexc(th['dark-lazurite']['editing_bgcolor']) in ('#28333e', '#27333e'))
+    # a legacy frgb is judged too: light grey frgb on a white page is low, though the theme text alone would be fine
+    s = Survey({'light': th['light']}, {}, 4.5)
+    s.walk({'bgcolor': [1, 1, 1, 1], 'boxes': [
+        {'box': {'maxclass': 'comment', 'text': 'legacy grey', 'frgb': [0.66, 0.66, 0.66, 1.0],
+                 'patching_rect': [0, 0, 80, 20]}},
+        {'box': {'maxclass': 'comment', 'text': 'textcolor wins', 'frgb': [0.66, 0.66, 0.66, 1.0],
+                 'textcolor': [0, 0, 0, 1], 'patching_rect': [0, 40, 80, 20]}}]}, 't.maxpat', 't', False)
+    expect('frgb judged when there is no textcolor', [x[6] for x in s.low] == ['legacy grey'])
     # the command line refuses unknown options
     expect('unknown option refused', main(['survey', '--chek', '.']) == 2)
     expect('calibrate refuses option', main(['calibrate', '--x']) == 2)

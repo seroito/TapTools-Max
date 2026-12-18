@@ -1941,8 +1941,9 @@ The help patchers and reference pages are the old ones from the history; links t
   own helps do (their autohelp_top_* boxes have no colour); see-through panels solid. The authors' panel colours stay. Afterwards 0 low-contrast
   texts in all 30 themes; only colours changed (every file compared without its colour entries). Counter-test: the old files give 877 changes.
   - `frgb`: Max 9's comment refpage calls `frgba` a "legacy RGB alias for the textcolor"; 633 comments carry only `frgb`. Whether Max 9 still
-    reads it from a file is not settled, so every box is judged both with and without it and each change goes to both. `patcher_design.py`
-    itself does not know `frgb` yet (shared tool: to change in JamomaCore's session, with its copies).
+    reads it from a file is not settled, so every box is judged both with and without it and each change goes to both. Since 2026-12-18
+    `patcher_design.py` judges it both ways too, has dark-lazurite built in and draws it by default (render); counter-test: on the helps
+    from before, 829 unreadable texts instead of 458. JamomaCore and ag.granular take this copy over in their own sessions.
   - umenu: its `bgcolor` is an invisible legacy attribute; six menus on white got the same white as `bgfillcolor` and dark text.
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
