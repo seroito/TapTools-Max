@@ -193,6 +193,17 @@ here. All TapTools work for them happens in this repository.
 - **What and why:** `REVIVAL.md` §10 — restored objects (table), §10.1 help fixes, §10.2 what the
   user tests in Max 9, §10.3 what is still missing and the way for each. Keep it current with every
   change; it is the handoff between sessions.
+- **"prepare for restart"** (user, 2026-12-17, as in LitterPower, Jamoma and ag.granular):
+  1. Tools: useful scripts from the scratchpad go into `scripts/` (local-only ones into `build/local/`); every solved problem has a check.
+  2. Knowledge: problems and solutions into REVIVAL.md §10, lasting facts into this file; the current state only into
+     `notes/restart-prompt.md`, "State now" (at most 12 lines; mid-task: the last step done and the exact next step). Memory updated.
+  3. `python3 scripts/check_restart_prompt.py` (exit code 0; also in `run_checks.py` and CI).
+  4. Git: list what is not committed or pushed. Commit and push only if the user says so (e.g. "prepare for restart, commit and push");
+     otherwise the changes stay in the working tree, which survives a reboot, and "State now" names them. A push stops a running build.
+  5. List running CI runs and background tasks (a reboot ends the local ones; start no long ones now, wait for none) and packages the user
+     still needs. Move what is needed out of the scratchpad.
+  6. Print the content of `notes/restart-prompt.md`, ready to paste.
+- **"save state"**: steps 1-3 only, nothing printed. Claude also does it on its own when the conversation gets long or before a risky step.
 - **Package layout** (beyond upstream): abstractions in `patchers/`, old-name mappings in
   `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`, `jsui` scripts in
   `javascript/` (tested without Max by `scripts/check_jsui.py`, needs node).

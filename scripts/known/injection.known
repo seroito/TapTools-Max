@@ -8,3 +8,5 @@ not pinned	.github/workflows/style.yml	*
 patcher	patchers/tap.xml.sax.maxpat	"text" : "mxj tap_xml_sax"
 invisible	runtime-tests/README.md	red shows pass/fail live.
 patcher	patchers/tap.myip.maxpat	"text" : "mxj tap_myip"
+# our own marker comment in the restart prompt (the same as in LitterPower and JamomaCore)
+comment	notes/restart-prompt.md	STATE NOW: the only place for the current state.

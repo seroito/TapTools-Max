@@ -33,6 +33,7 @@ CHECKS = [
     ['check_java.py'],                                              # Java classes: tests, made from their source
     ['check_jsui.py'],                                              # the jsui scripts, run without Max
     ['check_workflow.py', '.github/workflows/build.yml', '.github/workflows/fork-checks.yml', '.github/workflows/style.yml'],
+    ['check_restart_prompt.py'],                                    # notes/restart-prompt.md: short, its files exist, no local path
     ['check_cli.py', 'scripts', 'scripts/legacy-inventory'],        # unknown options are refused
 ]
 PACKAGE = [['check_package.py'], ['check_patcher_structure.py'], ['check_links.py'], ['check_windows.py'], ['check_fonts.py']]
