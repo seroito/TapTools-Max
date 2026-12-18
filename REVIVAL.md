@@ -1892,6 +1892,7 @@ The help patchers and reference pages are the old ones from the history; links t
 | `tap.fft~`, `tap.ifft~` | abstractions, BackwardsCompatibilityLib, parent of 2955894 | ✅ restored unchanged (2026-12-17): windowed, overlapped `fft~` / `ifft~` pairs from before `pfft~`. tap.fft~ outlets: FFT1 real, imaginary, FFT2 real, imaginary, sync 1, sync 2, as the helps of tap.fft.list~ and tap.fft.normalize~ use them. Old helps (electrotap.com menu removed) + maxrefs. Wants an open-in-Max check. |
 | `tap.decay_calc` | abstraction, parent of b62bba8 | ✅ restored unchanged (2026-12-17): feedback for a decay time (s, left) at a delay time (ms, right). Help and maxref called it `tap.delay_calc`; corrected, inlets and messages documented. Wants an open-in-Max check. |
 | `tap.binmodui.js` | jsui script, parent of b62bba8 | ✅ restored (2026-12-17) as `javascript/tap.binmodui.js` (line ends and encoding changed). Two messages that never worked do now: `brgb` wrote to a variable that does not exist, `handlergb` was hidden by a variable of the same name. Tests without Max: `scripts/check_jsui.py`. Kept: the square wave gives 65 values, one too many. Wants an open-in-Max check. |
+| 12 jsui controls + `tap.biquad_calc.js` | scripts, BackwardsCompatibilityLib, parent of 2955894 (`tap.biquad_calc.js`: `misc/`, parent of b62bba8); helps of 10 of them | ✅ restored (2026-12-18, user: "bring back the jsui controls") in `javascript/`: tap.adsrui, 2dknobui, 3dknobui, keyboardui, rangedialui, twinsliderui, waveformui, windowdragui, xyui, xy-faderui, xy-dragdialsui, xy-separationui, and the js tap.biquad_calc (biquad~ coefficients). Line ends and encoding changed; helps without the dead electrotap.com menu. Pictures in `media/` (new package folder, as in Max 9's own packages): the four TIFFs unchanged; tap.twinsliderui's three were PICT, which Max 9 cannot read ("GWorldFromPict: no longer supported" in Max.exe), now PNG with the same pixels; `defimagetoggle_off.tif` is Max's own. Faults fixed, each marked in the script: a saved state came back wrong or not at all (3dknobui with a range, twinsliderui with a multiplier, rangedialui after a message into the right inlet, keyboardui never); keyboardui `transpose` kept the old range after `octaves`/`offset`, and with all 16 keys taken a new key gave "zero is not defined"; adsrui jumped back on the first drag after `sustain`; xy-faderui placed values from messages on another scale than the mouse (`list 0.2 0.2` gave 0.125); a resize moved the ball of xyui, xy-separationui, xy-faderui to the corner and sent that; xy-separationui took the radius from the 1st argument instead of the 8th and started a task per click; the redraw tasks are now stopped when the box is deleted (`notifydeleted`). New: xy-dragdialsui's `list dial x y`, documented in its help but commented out, now works like `move`. Left as they were: xy-dragdialsui `msg_float` and its empty pattr state, waveformui saves no state, adsrui's click areas a few pixels off the balls. No help ever: 2dknobui, 3dknobui, biquad_calc. Not restored: the compiled `tap.windowdrag` (removed 2014 as obsolete; tap.windowdragui.js does the same). Tests without Max: `scripts/check_jsui.py` (every script, its pictures, every message, mouse, pattr, tasks; the originals in `scripts/known/jsui-original/` must fail). Wants an open-in-Max check. |
 
 ### 10.1 Other help and reference fixes (this fork)
 
@@ -1930,7 +1931,6 @@ The help patchers and reference pages are the old ones from the history; links t
   (tap.pack, tap.unpack, its picture `tap.jit.proximity.ex.bmp`), tap.jit.colortrack and tap.jit.sum (tap.unpack), tap.comb~ (tap.decay_calc),
   tap.fft.list~ and tap.fft.normalize~ (tap.fft~), tap.sift~ (its sound `sifthelp.aiff`). Files unchanged from the parents of b62bba8 / 2955894.
   Check: `check_package.py` now also looks for the patchers in `pfft~` / `poly~` and for sounds and pictures.
-
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
 Package = this repository folder (`help`, `docs`, `patchers`, `init`, `java-classes`, ...) plus the
@@ -1980,7 +1980,8 @@ unit tests on Linux only.
 24. Helps of tap.fft~ / tap.ifft~: a sound file comes through both unchanged apart from the level; tap.decay_calc: 3 s at 100 ms gives 0.794.
 25. Overdrive on, `metro 1` into a counter into tap.typecheck (its int outlet into a second counter): both counts stay the same.
 26. The same with tap.scale in place of tap.typecheck, while a window is moved or a menu is open: both counts are the same afterwards.
-
+27. The jsui controls (§10 table, 2026-12-18): every help opens and draws; tap.twinsliderui shows its pictures; numbers and mouse agree
+    (tap.xy-faderui); a resize keeps the value; saved states come back (pattrstorage); the help texts are readable on the grey panels.
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
 Object boxes in the user's old project folder (test copies excluded) whose name the fork did not
@@ -2006,7 +2007,9 @@ chose to make `tap.jit.sum` faithful again and to replace the missing demo sourc
 
 **Help files that needed deleted objects:** all restored on 2026-12-17 (§10 table, §10.1). No help or patcher of the package names a tap.*
 object or a file that is not there (`check_package.py`). The history holds more retired objects that nothing here uses (e.g. `tap.gate~`,
-`tap.lfo~`, `tap.ramp~`, the `tap.plug.*` family, the `*ui` scripts); each can come back the same way when a patcher needs it.
+`tap.lfo~`, `tap.ramp~`, the `tap.plug.*` family; the `*ui` scripts are back since 2026-12-18); each can come back the same way when a
+patcher needs it. Counted on 2026-12-18 from all branches: 80 such names, of which 14 were jsui/js scripts (13 back, the compiled
+`tap.windowdrag` not); the list is in `build/local/retired-objects.txt` (local).
 
 Not counted here: objects that are not TapTools (Spat 3, CNMAT, etc.; see the oldbus notes).
 

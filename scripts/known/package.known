@@ -15,3 +15,7 @@ no unit test: tap.jit.ali
 no unit test: tap.jit.colortrack
 no unit test: tap.jit.kernel
 no unit test: tap.jit.proximity
+# Scripts that never had a help (history up to 2955894 and b62bba8); restored 2026-12-18 with the jsui controls, tested by check_jsui.py
+no help: tap.2dknobui.js
+no help: tap.3dknobui.js
+no help: tap.biquad_calc.js

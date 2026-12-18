@@ -205,8 +205,9 @@ here. All TapTools work for them happens in this repository.
   6. Print the content of `notes/restart-prompt.md`, ready to paste.
 - **"save state"**: steps 1-3 only, nothing printed. Claude also does it on its own when the conversation gets long or before a risky step.
 - **Package layout** (beyond upstream): abstractions in `patchers/`, old-name mappings in
-  `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`, `jsui` scripts in
-  `javascript/` (tested without Max by `scripts/check_jsui.py`, needs node).
+  `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`, `js`/`jsui` scripts in
+  `javascript/` (tested without Max by `scripts/check_jsui.py`, needs node; its sketch stand-in has the names of Max 9's sketch,
+  the originals in `scripts/known/jsui-original/` must fail), pictures they load in `media/` (PNG or TIFF: Max 9 cannot read PICT).
 - **Inventory:** `python3 scripts/legacy-inventory/tap_inventory.py "<DATA>/DATA/DEV/MAX/projects/_!weitermachen"`
   lists every `tap.*` box in the old patchers as HAVE / MAPPED / LOCAL / MISSING. It only reads them;
   the old patchers are never changed from here (replacing objects inside them is oldbus work).

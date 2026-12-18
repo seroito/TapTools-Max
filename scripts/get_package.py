@@ -37,7 +37,7 @@ REPO = 'seroito/TapTools-Max'
 NAME, ARTIFACT = 'TapTools-Max', 'taptools-windows'
 BASE = os.path.join(ROOT, 'build', 'ci-package')
 PARTS = (NAME, 'STATUS.txt')
-FROM_COMMIT = ['help', 'docs', 'patchers', 'init', 'java-classes', 'javascript', 'icon.png', 'LICENSE', 'README.md']
+FROM_COMMIT = ['help', 'docs', 'patchers', 'init', 'java-classes', 'javascript', 'media', 'icon.png', 'LICENSE', 'README.md']
 
 
 def files(top):

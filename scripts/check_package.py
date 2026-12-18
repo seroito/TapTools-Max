@@ -10,7 +10,10 @@ Objects are the folders of source/projects and the abstractions in patchers/. Re
   no unit test                   an external without *_test.cpp
   no such object                 a tap.* box in help/ or patchers/ that the package neither has nor maps (init/)
   no such file                   a script, picture, sound, or patcher (bpatcher, pfft~, poly~) that is neither in the package
-                                 nor one of Max's own (MAX_FILES)
+                                 nor one of Max's own (MAX_FILES); also a picture a script loads (new Image) that is not in media/
+  PICT                           a .pct/.pict picture named in a patcher or script: Max 9 cannot read PICT ("GWorldFromPict: no
+                                 longer supported" in Max.exe, 2026-12-18); convert it to PNG (tap.twinsliderui.js)
+  no help: SCRIPT                a script in javascript/ that no help uses and that has no help of its own
   wrong externals                PACKAGE only: not exactly one 64-bit Windows external per folder of source/projects
 Looked at and left: known/package.known, one line per finding as printed ("#" = comment). A line there that is no
 longer found is reported too. Pattern: LitterPower's tools/check_package.py; tap.* names: legacy-inventory.
@@ -38,10 +41,12 @@ def boxes(patcher):
 
 # Max 9's own files that the helps load (seen in its resources folder, 2026-12-17)
 MAX_FILES = {'helpname.js', 'helpdetails.js', 'helpstarter.js', 'demosound.maxpat', 'bball.mov', 'anton.aif', 'drumloop.aif',
-             'vibes-a1.aif'}
+             'vibes-a1.aif', 'defimagetoggle_off.tif', 'defimagetoggle_on.tif'}
 LOADS = {'buffer~', 'sfplay~', 'jit.movie', 'jit.qt.movie', 'js', 'jsui', 'v8', 'v8ui', 'fpic'}       # boxes with a file as argument
 MESSAGES = {'read', 'importmovie', 'replace', 'open'}                                            # messages with a file
-FILE = re.compile(r'[^/:$]+\.(aiff?|wav|mov|mp4|bmp|png|jpg|js|maxpat|txt|xml)$', re.I)
+FILE = re.compile(r'[^/:$]+\.(aiff?|wav|mov|mp4|bmp|png|jpe?g|gif|tiff?|pct|pict|js|maxpat|txt|xml)$', re.I)
+PICT = re.compile(r'\.(pct|pict)$', re.I)
+IMAGE = re.compile(r'new\s+Image\s*\(\s*["\']([^"\']+)["\']')
 
 
 def names(box):
@@ -79,8 +84,34 @@ def check_patchers(top, have):
                 if obj and obj.startswith('tap.') and obj not in have:
                     found.add('no such object: %s in %s' % (obj, os.path.basename(path)))
                 for file in needs:
+                    if PICT.search(file):
+                        found.add('PICT: %s in %s' % (file, os.path.basename(path)))
                     if file not in files and file not in have and file + '.maxpat' not in files and file.lower() not in MAX_FILES:
                         found.add('no such file: %s in %s' % (file, os.path.basename(path)))
+    return found
+
+
+def check_scripts(top):
+    """The scripts in javascript/: their pictures, PICT names, and a help that shows each one."""
+    found, used = set(), set()
+    for path in patchers(top):
+        with open(path, encoding='utf-8') as f:
+            for box in boxes(json.load(f)['patcher']):
+                used.update(n for n in names(box)[1] if n.endswith('.js'))
+    folder, media = os.path.join(top, 'javascript'), os.path.join(top, 'media')
+    pictures = set(os.listdir(media)) if os.path.isdir(media) else set()
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not name.endswith('.js'):
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8') as f:
+            text = f.read()
+        for picture in IMAGE.findall(text):
+            if PICT.search(picture):
+                found.add('PICT: %s in %s' % (picture, name))
+            elif picture not in pictures and picture.lower() not in MAX_FILES:
+                found.add('no such file: %s in %s' % (picture, name))
+        if name not in used and not os.path.exists(os.path.join(top, 'help', name[:-3] + '.maxhelp')):
+            found.add('no help: ' + name)
     return found
 
 
@@ -128,7 +159,7 @@ def main(argv):
     externals = {d.replace('_tilde', '~') for d in os.listdir(projects) if os.path.isdir(os.path.join(projects, d))}
     abstractions = {f[:-7] for f in os.listdir(os.path.join(top, 'patchers')) if f.endswith('.maxpat')}
     have, mapped = tap_inventory.package_names(ROOT)
-    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped))
+    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped)) | check_scripts(top)
     if argv:
         found |= check_externals(top, externals)
     else:
@@ -149,7 +180,7 @@ def main(argv):
 
 def self_test():
     with tempfile.TemporaryDirectory() as tmp:
-        for d in ('help', 'docs', 'patchers', 'externals'):
+        for d in ('help', 'docs', 'patchers', 'externals', 'javascript', 'media'):
             os.mkdir(os.path.join(tmp, d))
         def put(name, data):
             with open(os.path.join(tmp, name), 'wb') as f:
@@ -157,16 +188,23 @@ def self_test():
         inner = {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'tap.gone 1'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.gone.js'}},
                            {'box': {'maxclass': 'newobj', 'text': 'pfft~ gone.pfft~ 1024 4'}}, {'box': {'maxclass': 'newobj', 'text': 'buffer~ b gone.aiff'}},
                            {'box': {'maxclass': 'message', 'text': 'importmovie gone.bmp'}}, {'box': {'maxclass': 'message', 'text': 'read bball.mov'}},
-                           {'box': {'maxclass': 'newobj', 'text': 'tap.a~'}}, {'box': {'maxclass': 'comment', 'text': 'tap.none'}}]}
+                           {'box': {'maxclass': 'newobj', 'text': 'tap.a~'}}, {'box': {'maxclass': 'comment', 'text': 'tap.none'}},
+                           {'box': {'maxclass': 'fpic', 'pic': 'old.pct'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.used.js'}}]}
         put('help/tap.a~.maxhelp', json.dumps({'patcher': {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'p x', 'patcher': inner}}]}}).encode())
         put('docs/tap.a~.maxref.xml', b'<c74object name="tap.b~"/>')
+        put('javascript/tap.used.js', b'var a = new Image("there.png"), b = new Image("defimagetoggle_off.tif");')
+        put('javascript/tap.alone.js', b'var a = new Image("gone.tif"), b = new Image(\'knob.pct\');')
+        put('media/there.png', b'')
         put('externals/tap.a~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x64\x86' + bytes(99))
         put('externals/tap.c~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x4c\x01' + bytes(99))
-        got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'})]
+        got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'}),
+               check_scripts(tmp)]
     want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~'},
             {'no such object: tap.gone in tap.a~.maxhelp'} | {'no such file: %s in tap.a~.maxhelp' % f
-                                                             for f in ('tap.gone.js', 'gone.pfft~.maxpat', 'gone.aiff', 'gone.bmp')},
-            {'not a 64-bit Windows external: tap.c~.mxe64', 'external missing: tap.d~.mxe64'}]
+                                                             for f in ('tap.gone.js', 'gone.pfft~.maxpat', 'gone.aiff', 'gone.bmp', 'old.pct')}
+            | {'PICT: old.pct in tap.a~.maxhelp'},
+            {'not a 64-bit Windows external: tap.c~.mxe64', 'external missing: tap.d~.mxe64'},
+            {'no such file: gone.tif in tap.alone.js', 'PICT: knob.pct in tap.alone.js', 'no help: tap.alone.js'}]
     print('self-test: ' + ('ok' if got == want else 'FAILED %r' % got))
     return 0 if got == want else 1
 
