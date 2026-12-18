@@ -61,9 +61,10 @@
 					"fontface" : 1,
 					"fontname" : "Arial",
 					"fontsize" : 11.595187,
-					"frgb" : 0.0,
+					"frgb" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"id" : "obj-66",
 					"maxclass" : "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 20.0, 393.0, 100.0, 19.0 ],
@@ -517,6 +518,7 @@
 					"bordercolor" : [ 0.5, 0.5, 0.5, 0.75 ],
 					"id" : "obj-68",
 					"maxclass" : "panel",
+					"bgfillcolor" : [ 0.85, 0.85, 0.85, 1.0 ],
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 15.0, 389.0, 140.0, 50.0 ],
@@ -529,14 +531,12 @@
 					"fontface" : 3,
 					"fontname" : "Arial",
 					"fontsize" : 20.871338,
-					"frgb" : 0.0,
 					"id" : "obj-2",
 					"maxclass" : "comment",
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 10.0, 8.0, 485.0, 30.0 ],
 					"text" : "tap.spectra~",
-					"textcolor" : [ 0.2, 0.2, 0.2, 1.0 ],
 					"varname" : "autohelp_top_title"
 				}
 
@@ -545,14 +545,12 @@
 				"box" : 				{
 					"fontname" : "Arial",
 					"fontsize" : 12.754705,
-					"frgb" : 0.0,
 					"id" : "obj-3",
 					"maxclass" : "comment",
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 10.0, 36.0, 485.0, 21.0 ],
 					"text" : "Spectral remapping",
-					"textcolor" : [ 0.2, 0.2, 0.2, 1.0 ],
 					"varname" : "autohelp_top_digest"
 				}
 
@@ -595,7 +593,6 @@
 					"spacing_x" : 0.0,
 					"spacing_y" : 0.0,
 					"text" : "open tap.spectra~ reference",
-					"textcolor" : [ 0.27, 0.35, 0.47, 1.0 ],
 					"textoncolor" : [ 0.27, 0.35, 0.47, 1.0 ],
 					"textovercolor" : [ 0.4, 0.5, 0.65, 1.0 ],
 					"underline" : 1,

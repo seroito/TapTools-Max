@@ -91,13 +91,7 @@
      "numoutlets": 0,
      "text": "tap.chime~",
      "fontsize": 24.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {
@@ -114,13 +108,7 @@
      "numoutlets": 0,
      "text": "A rack of sixteen wind chimes \u2014 tap.garden~'s voice",
      "fontsize": 13.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {

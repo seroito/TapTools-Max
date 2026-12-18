@@ -91,13 +91,7 @@
      "numoutlets": 0,
      "text": "tap.bloom",
      "fontsize": 24.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {
@@ -114,13 +108,7 @@
      "numoutlets": 0,
      "text": "The generative event loop \u2014 plant a note and it comes back",
      "fontsize": 13.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {

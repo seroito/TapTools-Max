@@ -1132,6 +1132,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "split up the spectrum to utilize different portions of it in various ways.",
 					"linecount": 3,
 					"fontsize": 10.533333,
@@ -1144,18 +1145,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-28"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "Originally this was many bandpass filters configured into a filterbank. Now in Max/MSP 4 the fffb~ object far exceeds the ability of the original abstraction. This abstraction has been rewritten as a simple wrapper around the fffb~ object for backwards compatibility...",
 					"linecount": 4,
 					"fontsize": 10.533333,
@@ -1168,18 +1165,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-29"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "Q",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1191,12 +1184,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-30"
 				}
 			},
@@ -1382,6 +1370,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by timothy place",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -1394,12 +1383,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-42"
 				}
 			},

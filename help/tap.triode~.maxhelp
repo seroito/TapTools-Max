@@ -91,12 +91,6 @@
      "text": "tap.triode~",
      "fontsize": 24.0,
      "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ],
      "id": "obj-2"
     }
    },
@@ -114,12 +108,6 @@
      "text": "One triode gain stage, from a published tube model",
      "fontsize": 13.0,
      "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ],
      "id": "obj-3"
     }
    },

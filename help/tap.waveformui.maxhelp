@@ -64,6 +64,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "set the position of the selection region by beginning point and length send the set message into inlet 2-6 to set the corresponding region w/o output [set beginning length]",
 					"linecount": 3,
 					"fontsize": 7.9,
@@ -76,12 +77,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-2"
 				}
 			},
@@ -207,6 +203,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Recording On/Off",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -218,12 +215,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-7"
 				}
 			},
@@ -286,6 +278,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "polling time for filling the waveform",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -297,12 +290,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-10"
 				}
 			},
@@ -349,6 +337,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Set background color (only replaced while recording)",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -361,12 +350,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-13"
 				}
 			},
@@ -394,6 +378,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Set buffer size to correspond with the length of the buffer being recorded into e.g. bozo",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -406,12 +391,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-15"
 				}
 			},
@@ -656,6 +636,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Display the green region",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -667,12 +648,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-25"
 				}
 			},
@@ -1354,6 +1330,7 @@
 							{
 								"box": {
 									"maxclass": "comment",
+									"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"text": "where[0:1], how high [0:1]",
 									"fontsize": 7.9,
 									"numinlets": 1,
@@ -1365,12 +1342,7 @@
 									],
 									"numoutlets": 0,
 									"fontname": "Arial",
-									"frgb": [
-										0.658824,
-										0.658824,
-										0.658824,
-										1.0
-									],
+									"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 									"id": "obj-24"
 								}
 							}
@@ -2019,6 +1991,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by jesse allison",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -2031,12 +2004,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-45"
 				}
 			},
@@ -2100,6 +2068,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "To use, click the appropriately colored box in the upper-left corner of the interface. Then click in the interface and drag to change the selected region",
 					"linecount": 4,
 					"fontsize": 7.9,
@@ -2112,18 +2081,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-49"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 1.0, 1.0, 1.0, 1.0 ],
 					"text": "Display the orange selection",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2135,18 +2100,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 1.0, 1.0, 1.0, 1.0 ],
 					"id": "obj-50"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "2 arguments: 1st = number of regions (it is set to support 5, although you can adjust the js file to add more), 2nd = buffer length [default 1000. ms]",
 					"linecount": 7,
 					"fontsize": 7.9,
@@ -2159,18 +2120,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-51"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Shift-Click for higher resolution",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2182,18 +2139,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-52"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "The patcher FillWaveform averages the amplitude of the audio that is recorded into buffer~ bozo. It then places it into a coll object paired with its position in the window. Every 10th value, the list is dumped into tap.waveformui and is drawn in the window. The waveform that shows up corresponds to the audio in buffer~bozo. Now you can use the 5 colored selection regions to define regions of audio in the buffer. When you change the region, the beginning and end points are sent out the appropriate outlet for use in waveform~, play~, groove~, etc.",
 					"linecount": 7,
 					"fontsize": 7.9,
@@ -2206,12 +2159,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-53"
 				}
 			},
@@ -2262,6 +2210,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "Turn on to record audio into the buffer",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -2274,12 +2223,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-56"
 				}
 			},

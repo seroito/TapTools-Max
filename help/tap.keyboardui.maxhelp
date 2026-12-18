@@ -1313,6 +1313,7 @@
 							{
 								"box": {
 									"maxclass": "comment",
+									"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"text": "set velocities directly, range should be [0. to 1.]",
 									"fontsize": 7.9,
 									"numinlets": 1,
@@ -1324,12 +1325,7 @@
 									],
 									"numoutlets": 0,
 									"fontname": "Arial",
-									"frgb": [
-										0.658824,
-										0.658824,
-										0.658824,
-										1.0
-									],
+									"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 									"id": "obj-32"
 								}
 							},
@@ -1502,6 +1498,7 @@
 							{
 								"box": {
 									"maxclass": "comment",
+									"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"text": "set pitches directly w/o velocity change",
 									"fontsize": 7.9,
 									"numinlets": 1,
@@ -1513,12 +1510,7 @@
 									],
 									"numoutlets": 0,
 									"fontname": "Arial",
-									"frgb": [
-										0.658824,
-										0.658824,
-										0.658824,
-										1.0
-									],
+									"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 									"id": "obj-41"
 								}
 							}
@@ -2034,6 +2026,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "list = midi note, midi velocity if the note is already on, it turns off.",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -2046,12 +2039,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-2"
 				}
 			},
@@ -2156,6 +2144,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Clear all keys",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2167,18 +2156,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-6"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Transposition in half steps",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2190,18 +2175,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-7"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Half-step offset for the first octave [default 24, max 49]",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -2214,18 +2195,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-8"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Set the number of octaves [default 5, max 10]",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -2238,12 +2215,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-9"
 				}
 			},
@@ -2284,6 +2256,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Outputs a list of the last changed value [voice, note #, height of click]",
 					"linecount": 3,
 					"fontsize": 7.9,
@@ -2296,12 +2269,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-12"
 				}
 			},
@@ -2328,6 +2296,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Click to see stored values [version#, pitch1, amp1, pitch2, etc.]",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2339,12 +2308,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-14"
 				}
 			},
@@ -2713,6 +2677,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "(brgb 255 255 255 255) = white",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2724,12 +2689,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-27"
 				}
 			},
@@ -2773,6 +2733,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Color to Set:",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2784,18 +2745,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-29"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Alpha",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2807,18 +2764,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-30"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "B",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2830,18 +2783,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-31"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "G",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2853,18 +2802,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-32"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "R",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2876,12 +2821,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-33"
 				}
 			},
@@ -2909,6 +2849,8 @@
 			{
 				"box": {
 					"maxclass": "umenu",
+					"bgfillcolor" : [ 1.0, 1.0, 1.0, 1.0 ],
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"bgcolor": [
 						1.0,
 						1.0,
@@ -3414,6 +3356,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Attributes",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -3425,12 +3368,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-52"
 				}
 			},
@@ -3605,6 +3543,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Example",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -3616,12 +3555,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-61"
 				}
 			},
@@ -3670,6 +3604,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by jesse allison",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -3682,12 +3617,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-64"
 				}
 			},

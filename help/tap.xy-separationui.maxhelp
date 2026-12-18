@@ -43,6 +43,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Example",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -54,12 +55,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-1"
 				}
 			},
@@ -108,6 +104,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Outlet 2: x position of 2 balls based on base # (x) ± seperation value (y) scaled between 0:1",
 					"linecount": 4,
 					"fontsize": 7.9,
@@ -120,18 +117,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-4"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Outlet 1: x, y position of central ball between 0:1",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -144,18 +137,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-5"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "(brgb 255 255 255 255) = white",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -167,18 +156,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-6"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Set sets a specific position w/o sending out the values (set x y)",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -191,12 +176,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-7"
 				}
 			},
@@ -469,6 +449,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "red",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -480,18 +461,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-16"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "yellow",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -503,12 +480,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-17"
 				}
 			},
@@ -552,6 +524,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Color to Set:",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -563,18 +536,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-19"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Alpha",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -586,18 +555,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-20"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "B",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -609,18 +574,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-21"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "G",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -632,18 +593,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-22"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "R",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -655,12 +612,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-23"
 				}
 			},
@@ -688,6 +640,8 @@
 			{
 				"box": {
 					"maxclass": "umenu",
+					"bgfillcolor" : [ 1.0, 1.0, 1.0, 1.0 ],
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"bgcolor": [
 						1.0,
 						1.0,
@@ -755,6 +709,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "y seperation",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -766,18 +721,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-26"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "y",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -789,12 +740,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-27"
 				}
 			},
@@ -1079,6 +1025,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "position",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -1090,18 +1037,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-37"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "x",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -1113,12 +1056,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-38"
 				}
 			},
@@ -1269,6 +1207,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Radius of the satellites [default 0.1]",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1280,12 +1219,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-43"
 				}
 			},
@@ -1516,6 +1450,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "List sets a specific position for the central ball (x y)",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -1528,18 +1463,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-53"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Attributes",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -1551,12 +1482,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-54"
 				}
 			},
@@ -1773,6 +1699,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by jesse allison",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -1785,12 +1712,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-65"
 				}
 			},

@@ -139,12 +139,6 @@
 					"text": "This is a rather unwieldly example of a 64 region analysis",
 					"numoutlets": 0,
 					"fontsize": 12.0,
-					"frgb": [
-						0.333333,
-						0.333333,
-						0.333333,
-						1.0
-					],
 					"id": "obj-8",
 					"fontname": "Verdana",
 					"numinlets": 1,
@@ -3094,21 +3088,9 @@
 					"maxclass": "comment",
 					"varname": "autohelp_top_title",
 					"text": "tap.jit.motion2",
-					"textcolor": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"numoutlets": 0,
 					"fontface": 3,
 					"fontsize": 20.871338,
-					"frgb": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"id": "obj-142",
 					"fontname": "Arial",
 					"numinlets": 1,
@@ -3125,20 +3107,8 @@
 					"maxclass": "comment",
 					"varname": "autohelp_top_digest",
 					"text": "Video motion detection analysis",
-					"textcolor": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"numoutlets": 0,
 					"fontsize": 12.754705,
-					"frgb": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"id": "obj-143",
 					"fontname": "Arial",
 					"numinlets": 1,
@@ -3158,12 +3128,6 @@
 					"linecount": 3,
 					"numoutlets": 0,
 					"fontsize": 10.0,
-					"frgb": [
-						0.333333,
-						0.333333,
-						0.333333,
-						1.0
-					],
 					"id": "obj-144",
 					"fontname": "Verdana",
 					"numinlets": 1,
@@ -3192,12 +3156,6 @@
 						0.0
 					],
 					"underline": 1,
-					"textcolor": [
-						0.27,
-						0.35,
-						0.47,
-						1.0
-					],
 					"numoutlets": 3,
 					"fontface": 3,
 					"fontsize": 12.754705,

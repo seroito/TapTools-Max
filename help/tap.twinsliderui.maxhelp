@@ -126,6 +126,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Example",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -137,12 +138,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-5"
 				}
 			},
@@ -406,6 +402,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Float sets slider values if they are linked, otherwise it sets the top value",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -418,18 +415,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-15"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Link sliders [default 1]",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -441,12 +434,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-16"
 				}
 			},
@@ -851,6 +839,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Output Multiplier (Can also be specified as an argument in get-info)",
 					"linecount": 2,
 					"fontsize": 7.9,
@@ -863,12 +852,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-31"
 				}
 			},
@@ -896,6 +880,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "set sliders without output",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -907,12 +892,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-33"
 				}
 			},
@@ -956,6 +936,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by jesse allison",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -968,12 +949,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-39"
 				}
 			},

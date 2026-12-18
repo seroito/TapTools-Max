@@ -220,12 +220,6 @@
 					"linecount": 2,
 					"numoutlets": 0,
 					"fontsize": 10.0,
-					"frgb": [
-						0.333333,
-						0.333333,
-						0.333333,
-						1.0
-					],
 					"id": "obj-12",
 					"fontname": "Verdana",
 					"numinlets": 1,
@@ -271,21 +265,9 @@
 					"maxclass": "comment",
 					"varname": "autohelp_top_title",
 					"text": "tap.myip",
-					"textcolor": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"numoutlets": 0,
 					"fontface": 3,
 					"fontsize": 20.871338,
-					"frgb": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"id": "obj-1",
 					"fontname": "Arial",
 					"numinlets": 1,
@@ -302,20 +284,8 @@
 					"maxclass": "comment",
 					"varname": "autohelp_top_digest",
 					"text": "Return your IP address",
-					"textcolor": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"numoutlets": 0,
 					"fontsize": 12.754705,
-					"frgb": [
-						0.93,
-						0.93,
-						0.97,
-						1.0
-					],
 					"id": "obj-2",
 					"fontname": "Arial",
 					"numinlets": 1,
@@ -334,12 +304,6 @@
 					"text": "The tap.myip object returns your current IP address in response to a bang.",
 					"numoutlets": 0,
 					"fontsize": 10.0,
-					"frgb": [
-						0.333333,
-						0.333333,
-						0.333333,
-						1.0
-					],
 					"id": "obj-3",
 					"fontname": "Verdana",
 					"numinlets": 1,
@@ -368,12 +332,6 @@
 						0.0
 					],
 					"underline": 1,
-					"textcolor": [
-						0.296,
-						0.38,
-						0.506,
-						1.0
-					],
 					"numoutlets": 3,
 					"fontface": 3,
 					"fontsize": 12.754705,
@@ -534,13 +492,7 @@
 						79.0
 					],
 					"text": "get_interfaces: names of all network cards, in the Max Console. network_interface: the card to use; without an en0 (Windows) you get the address in use. Needs Java.",
-					"linecount": 5,
-					"frgb": [
-						0.333333,
-						0.333333,
-						0.333333,
-						1.0
-					]
+					"linecount": 5
 				}
 			}
 		],

@@ -1931,6 +1931,20 @@ The help patchers and reference pages are the old ones from the history; links t
   (tap.pack, tap.unpack, its picture `tap.jit.proximity.ex.bmp`), tap.jit.colortrack and tap.jit.sum (tap.unpack), tap.comb~ (tap.decay_calc),
   tap.fft.list~ and tap.fft.normalize~ (tap.fft~), tap.sift~ (its sound `sifthelp.aiff`). Files unchanged from the parents of b62bba8 / 2955894.
   Check: `check_package.py` now also looks for the patchers in `pfft~` / `poly~` and for sounds and pictures.
+- **Readable in every theme** (user, 2026-12-18; the user's Max 9 shows dark-lazurite, its preferences also hold `followlivetheme 1`).
+  The colour model of `scripts/patcher_design.py` with the 30 Max 9 themes in `scripts/known/max9-themes.json` found unreadable text in
+  78 of 130 helps: the jsui helps (Max 5 era) had theme-coloured comments on the authors' light grey panels (#cccccc on #cecece in dark-lazurite,
+  contrast 1.02); upstream's header had a fixed dark grey title/subtitle (0.2) and blue reference button on a panel the theme colours; the
+  "See Also" panel is 0.85 grey at 75 %, so the theme shows through; Max 5 abstractions had grey comments. `scripts/fix_help_contrast.py`
+  (changes only the lines of the boxes, `--self-test`, in `run_checks.py`) made about 880 texts readable in all helps, `patchers/` and
+  `runtime-tests/patchers`: on a fixed background dark or light text; on a theme background the box's own colour taken away, as Max 9's
+  own helps do (their autohelp_top_* boxes have no colour); see-through panels solid. The authors' panel colours stay. Afterwards 0 low-contrast
+  texts in all 30 themes; only colours changed (every file compared without its colour entries). Counter-test: the old files give 877 changes.
+  - `frgb`: Max 9's comment refpage calls `frgba` a "legacy RGB alias for the textcolor"; 633 comments carry only `frgb`. Whether Max 9 still
+    reads it from a file is not settled, so every box is judged both with and without it and each change goes to both. `patcher_design.py`
+    itself does not know `frgb` yet (shared tool: to change in JamomaCore's session, with its copies).
+  - umenu: its `bgcolor` is an invisible legacy attribute; six menus on white got the same white as `bgfillcolor` and dark text.
+
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
 Package = this repository folder (`help`, `docs`, `patchers`, `init`, `java-classes`, ...) plus the
@@ -1981,7 +1995,11 @@ unit tests on Linux only.
 25. Overdrive on, `metro 1` into a counter into tap.typecheck (its int outlet into a second counter): both counts stay the same.
 26. The same with tap.scale in place of tap.typecheck, while a window is moved or a menu is open: both counts are the same afterwards.
 27. The jsui controls (§10 table, 2026-12-18): every help opens and draws; tap.twinsliderui shows its pictures; numbers and mouse agree
-    (tap.xy-faderui); a resize keeps the value; saved states come back (pattrstorage); the help texts are readable on the grey panels.
+    (tap.xy-faderui); a resize keeps the value; saved states come back (pattrstorage).
+28. Help texts readable in the user's theme (dark-lazurite, §10.1 "Readable in every theme", 2026-12-18): tap.xyui (comments on the grey
+    panels dark), tap.pan~ (title and subtitle light, "See Also" on a solid light panel), tap.waveformui (white on orange), the tap.fft~
+    abstraction opened (light comments on its black page). Model not yet confirmed in Max for these patchers.
+
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 
 Object boxes in the user's old project folder (test copies excluded) whose name the fork did not

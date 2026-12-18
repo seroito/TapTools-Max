@@ -120,7 +120,6 @@
 					"text" : "read a soundfile into the buffer...",
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 210.0, 315.0, 220.0, 19.0 ],
 					"id" : "obj-4",
 					"fontname" : "Verdana",
@@ -164,7 +163,6 @@
 					"linecount" : 5,
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 25.0, 260.0, 124.0, 67.0 ],
 					"id" : "obj-7",
 					"fontname" : "Verdana",
@@ -698,7 +696,6 @@
 					"text" : "Required Argument: name of buffer",
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 30.0, 175.0, 194.0, 19.0 ],
 					"id" : "obj-17",
 					"fontname" : "Verdana",
@@ -728,7 +725,6 @@
 					"linecount" : 2,
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 40.0, 95.0, 236.0, 31.0 ],
 					"id" : "obj-19",
 					"fontname" : "Verdana",
@@ -742,7 +738,6 @@
 					"text" : "change the buffer~ that is being referenced",
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 125.0, 130.0, 229.0, 19.0 ],
 					"id" : "obj-20",
 					"fontname" : "Verdana",
@@ -772,12 +767,10 @@
 					"numoutlets" : 0,
 					"fontface" : 3,
 					"fontsize" : 20.871338,
-					"frgb" : [ 0.2, 0.2, 0.2, 1.0 ],
 					"patching_rect" : [ 10.0, 8.0, 485.0, 30.0 ],
 					"id" : "obj-3",
 					"fontname" : "Arial",
-					"numinlets" : 1,
-					"textcolor" : [ 0.2, 0.2, 0.2, 1.0 ]
+					"numinlets" : 1
 				}
 
 			}
@@ -788,12 +781,10 @@
 					"text" : "find the hottest sample in a buffer~",
 					"numoutlets" : 0,
 					"fontsize" : 12.754705,
-					"frgb" : [ 0.2, 0.2, 0.2, 1.0 ],
 					"patching_rect" : [ 10.0, 36.0, 485.0, 21.0 ],
 					"id" : "obj-15",
 					"fontname" : "Arial",
-					"numinlets" : 1,
-					"textcolor" : [ 0.2, 0.2, 0.2, 1.0 ]
+					"numinlets" : 1
 				}
 
 			}
@@ -805,7 +796,6 @@
 					"linecount" : 2,
 					"numoutlets" : 0,
 					"fontsize" : 10.0,
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
 					"patching_rect" : [ 10.0, 57.0, 469.0, 31.0 ],
 					"id" : "obj-23",
 					"fontname" : "Verdana",
@@ -837,8 +827,7 @@
 					"text" : "open tap.buffer.peak~ reference",
 					"bgcolor" : [ 0.0, 0.0, 0.0, 0.0 ],
 					"numinlets" : 1,
-					"underline" : 1,
-					"textcolor" : [ 0.27, 0.35, 0.47, 1.0 ]
+					"underline" : 1
 				}
 
 			}

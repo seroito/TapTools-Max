@@ -105,6 +105,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Parameter",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -116,18 +117,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-4"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Dial #",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -139,18 +136,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-5"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "value",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -162,12 +155,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-6"
 				}
 			},
@@ -370,6 +358,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Parameter",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -381,18 +370,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-14"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Dial #",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -404,18 +389,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-15"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "value",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -427,12 +408,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-16"
 				}
 			},
@@ -619,6 +595,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Snap to 16th note beat divisions",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -630,12 +607,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-23"
 				}
 			},
@@ -679,6 +651,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Example",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -690,12 +663,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-26"
 				}
 			},
@@ -903,6 +871,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Color to Set:",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -914,12 +883,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-36"
 				}
 			},
@@ -991,6 +955,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Alpha",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1002,18 +967,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-40"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "B",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1025,18 +986,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-41"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "G",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1048,18 +1005,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-42"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "R",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1071,12 +1024,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-43"
 				}
 			},
@@ -1125,6 +1073,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "ball/dial #",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1136,12 +1085,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-46"
 				}
 			},
@@ -1192,6 +1136,8 @@
 			{
 				"box": {
 					"maxclass": "umenu",
+					"bgfillcolor" : [ 1.0, 1.0, 1.0, 1.0 ],
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"bgcolor": [
 						1.0,
 						1.0,
@@ -1279,6 +1225,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "val",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -1290,18 +1237,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-50"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "y",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -1313,18 +1256,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-51"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Control the scroll bar position with a value between 0:1 can be used with play~ or groove~ to display playback position (remember to use a speedlim to slow down the changes as this is used for display only)",
 					"linecount": 5,
 					"fontsize": 7.9,
@@ -1337,12 +1276,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-52"
 				}
 			},
@@ -1565,6 +1499,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "y",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1576,18 +1511,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-59"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "x",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1599,18 +1530,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-60"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial #",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -1622,12 +1549,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-61"
 				}
 			},
@@ -1998,6 +1920,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial 5",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2009,12 +1932,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-75"
 				}
 			},
@@ -2144,6 +2062,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial 4",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2155,12 +2074,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-79"
 				}
 			},
@@ -2290,6 +2204,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial 3",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2301,12 +2216,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-83"
 				}
 			},
@@ -2436,6 +2346,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial 2",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2447,12 +2358,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-87"
 				}
 			},
@@ -2674,6 +2580,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "dial 1",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2685,18 +2592,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-95"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "x",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -2708,12 +2611,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-96"
 				}
 			},
@@ -2866,6 +2764,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Radius of the dials [default 0.1]",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -2877,12 +2776,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-101"
 				}
 			},
@@ -3155,6 +3049,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Number of Beat Divisions [default 4]",
 					"fontsize": 7.9,
 					"numinlets": 1,
@@ -3166,12 +3061,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-113"
 				}
 			},
@@ -3239,6 +3129,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "List sets a specific position value List: dial #, x, y",
 					"linecount": 3,
 					"fontsize": 7.9,
@@ -3251,18 +3142,14 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-116"
 				}
 			},
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"text": "Attributes",
 					"fontsize": 10.533333,
 					"numinlets": 1,
@@ -3274,12 +3161,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.1, 0.1, 0.1, 1.0 ],
 					"id": "obj-117"
 				}
 			},
@@ -3496,6 +3378,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "hold shift key to adjust the dial, release the shift key to move the dial",
 					"linecount": 4,
 					"fontsize": 7.9,
@@ -3508,12 +3391,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-128"
 				}
 			},
@@ -3542,6 +3420,7 @@
 			{
 				"box": {
 					"maxclass": "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text": "by jesse allison",
 					"fontsize": 12.288889,
 					"background": 1,
@@ -3554,12 +3433,7 @@
 					],
 					"numoutlets": 0,
 					"fontname": "Arial",
-					"frgb": [
-						0.658824,
-						0.658824,
-						0.658824,
-						1.0
-					],
+					"frgb": [ 0.95, 0.95, 0.95, 1.0 ],
 					"id": "obj-130"
 				}
 			},

@@ -75,13 +75,14 @@
 						"boxes" : [ 							{
 								"box" : 								{
 									"maxclass" : "comment",
+									"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"text" : "hanning",
 									"fontsize" : 7.9,
 									"numinlets" : 1,
 									"patching_rect" : [ 174.0, 213.0, 50.0, 17.0 ],
 									"numoutlets" : 0,
 									"fontname" : "Geneva",
-									"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+									"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"id" : "obj-1"
 								}
 
@@ -171,13 +172,14 @@
 , 							{
 								"box" : 								{
 									"maxclass" : "comment",
+									"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"text" : "Sqrt for two Overlap",
 									"fontsize" : 7.9,
 									"numinlets" : 1,
 									"patching_rect" : [ 178.0, 251.0, 87.0, 17.0 ],
 									"numoutlets" : 0,
 									"fontname" : "Geneva",
-									"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+									"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 									"id" : "obj-8"
 								}
 
@@ -408,6 +410,7 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "window function",
 					"linecount" : 2,
 					"fontsize" : 7.9,
@@ -415,7 +418,7 @@
 					"patching_rect" : [ 142.0, 238.0, 47.0, 28.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-11"
 				}
 
@@ -423,6 +426,7 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "window function (sync'd to half frame)",
 					"linecount" : 2,
 					"fontsize" : 7.9,
@@ -430,7 +434,7 @@
 					"patching_rect" : [ 496.0, 239.0, 109.0, 28.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-12"
 				}
 
@@ -518,13 +522,14 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "FFT out 1",
 					"fontsize" : 7.9,
 					"numinlets" : 1,
 					"patching_rect" : [ 32.0, 141.0, 48.0, 17.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-20"
 				}
 
@@ -532,13 +537,14 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "FFT out 2",
 					"fontsize" : 7.9,
 					"numinlets" : 1,
 					"patching_rect" : [ 367.0, 125.0, 48.0, 17.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-21"
 				}
 
@@ -575,13 +581,14 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "(signal) Input",
 					"fontsize" : 7.9,
 					"numinlets" : 1,
 					"patching_rect" : [ 228.0, 24.0, 77.0, 17.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-24"
 				}
 
@@ -659,13 +666,14 @@
 , 			{
 				"box" : 				{
 					"maxclass" : "comment",
+					"textcolor" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"text" : "apply window",
 					"fontsize" : 7.9,
 					"numinlets" : 1,
 					"patching_rect" : [ 55.0, 76.0, 73.0, 17.0 ],
 					"numoutlets" : 0,
 					"fontname" : "Geneva",
-					"frgb" : [ 0.658824, 0.658824, 0.658824, 1.0 ],
+					"frgb" : [ 0.95, 0.95, 0.95, 1.0 ],
 					"id" : "obj-30"
 				}
 

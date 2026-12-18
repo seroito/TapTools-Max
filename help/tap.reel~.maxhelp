@@ -91,13 +91,7 @@
      "numoutlets": 0,
      "text": "tap.reel~",
      "fontsize": 24.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {
@@ -114,13 +108,7 @@
      "numoutlets": 0,
      "text": "One free-running tape loop \u2014 the lane tap.airport~ is made of",
      "fontsize": 13.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {

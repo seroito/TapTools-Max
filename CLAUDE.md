@@ -226,6 +226,8 @@ here. All TapTools work for them happens in this repository.
     page and unit test per object; tap.* boxes and files that do not exist; `known/package.known`), `check_java.py` (below).
   - `style.yml` is upstream's and stays as it is. After a merge from upstream pin changed actions again.
   - Not taken over: the look and layout checks of the user's own packages (light style, package layout, bent cords): this package has upstream's look.
+    But every text must be readable in every Max 9 theme (user, 2026-12-18): `fix_help_contrast.py` (check without `--write`, in `run_checks.py`;
+    themes in `scripts/known/max9-themes.json`). The user's Max shows dark-lazurite (its preferences also hold `followlivetheme 1`; not follow-live).
 - **Package for the user** (2026-12-17): `python3 scripts/get_package.py RUN` puts the externals of a green "build" run together with the help,
   docs etc. of its commit, checks it and makes it the current one: always `build/ci-package/TapTools-Max`, `STATUS.txt` beside it names
   the build, the ones before are in `build/ci-package/old/<run>`. Windows off the screen and Mac-only fonts are corrected in this copy only.

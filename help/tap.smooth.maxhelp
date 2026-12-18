@@ -94,6 +94,7 @@
 					"fontsize" : 11.595187,
 					"id" : "obj-66",
 					"maxclass" : "comment",
+					"textcolor" : [ 0.1, 0.1, 0.1, 1.0 ],
 					"numinlets" : 1,
 					"numoutlets" : 0,
 					"patching_rect" : [ 29.0, 499.0, 100.0, 19.0 ],
@@ -460,6 +461,7 @@
 					"bordercolor" : [ 0.5, 0.5, 0.5, 0.75 ],
 					"id" : "obj-68",
 					"maxclass" : "panel",
+					"bgfillcolor" : [ 0.85, 0.85, 0.85, 1.0 ],
 					"mode" : 0,
 					"numinlets" : 1,
 					"numoutlets" : 0,
@@ -482,7 +484,6 @@
 					"patching_rect" : [ 10.0, 8.0, 414.0, 30.0 ],
 					"style" : "",
 					"text" : "tap.smooth",
-					"textcolor" : [ 0.93, 0.93, 0.97, 1.0 ],
 					"varname" : "autohelp_top_title"
 				}
 
@@ -499,7 +500,6 @@
 					"patching_rect" : [ 10.0, 36.0, 414.0, 21.0 ],
 					"style" : "",
 					"text" : "Data stream smoother",
-					"textcolor" : [ 0.93, 0.93, 0.97, 1.0 ],
 					"varname" : "autohelp_top_digest"
 				}
 
@@ -542,7 +542,6 @@
 					"spacing_y" : 0.0,
 					"style" : "",
 					"text" : "open tap.smooth reference",
-					"textcolor" : [ 0.27, 0.35, 0.47, 1.0 ],
 					"textoncolor" : [ 0.27, 0.35, 0.47, 1.0 ],
 					"textovercolor" : [ 0.4, 0.5, 0.65, 1.0 ],
 					"underline" : 1,

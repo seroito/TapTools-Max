@@ -243,15 +243,13 @@
 								"box" : 								{
 									"fontname" : "Helvetica Neue Light",
 									"fontsize" : 12.0,
-									"frgb" : [ 0.501961, 0.501961, 0.501961, 1.0 ],
 									"id" : "obj-19",
 									"linecount" : 2,
 									"maxclass" : "comment",
 									"numinlets" : 1,
 									"numoutlets" : 0,
 									"patching_rect" : [ 245.0, 315.0, 85.0, 36.0 ],
-									"text" : "pulse width in milliseconds",
-									"textcolor" : [ 0.501961, 0.501961, 0.501961, 1.0 ]
+									"text" : "pulse width in milliseconds"
 								}
 
 							}
@@ -290,15 +288,13 @@
 								"box" : 								{
 									"fontname" : "Helvetica Neue Light",
 									"fontsize" : 12.0,
-									"frgb" : [ 0.501961, 0.501961, 0.501961, 1.0 ],
 									"id" : "obj-24",
 									"linecount" : 2,
 									"maxclass" : "comment",
 									"numinlets" : 1,
 									"numoutlets" : 0,
 									"patching_rect" : [ 205.0, 210.0, 135.0, 36.0 ],
-									"text" : "shift the wave into a normalized audio range",
-									"textcolor" : [ 0.501961, 0.501961, 0.501961, 1.0 ]
+									"text" : "shift the wave into a normalized audio range"
 								}
 
 							}

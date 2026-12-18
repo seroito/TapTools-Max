@@ -91,13 +91,7 @@
      "numoutlets": 0,
      "text": "tap.scale",
      "fontsize": 24.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {
@@ -114,13 +108,7 @@
      "numoutlets": 0,
      "text": "Snap a MIDI pitch to the nearest degree of a root and scale",
      "fontsize": 13.0,
-     "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ]
+     "fontname": "Lato Light"
     }
    },
    {

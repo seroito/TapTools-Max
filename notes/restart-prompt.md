@@ -10,13 +10,17 @@ Continue the TapTools-Max fork (TapTools externals for 64-bit Max 9, Windows fir
 <!-- STATE NOW: the only place for the current state. Rewrite it on "prepare for restart" and "save state"; history goes to
 REVIVAL.md section 10, never here. At most 12 lines. -->
 State now (2026-12-18):
-- PUSHED: ff91987 (missing objects restored, helps repaired, no scheduler message lost in any object). Build, Fork checks, Style: all green.
-- NOT COMMITTED: this restart routine (CLAUDE.md, notes/restart-prompt.md, scripts/check_restart_prompt.py, scripts/run_checks.py,
-  scripts/known/injection.known). Untracked TapTools-Max.code-workspace: the user's editor file, not ours.
-- READY FOR ME: build/ci-package/TapTools-Max = build 50055494587 (105 externals, all package checks passed); the one before in old/47309844764.
-- TO TEST BY ME: T1-01 (old folder out of Packages first) to T1-39, nothing tested yet; the table names build 50055494587.
-- NEXT: wait for my results, read the table and Max.log (Windows drive not mounted on 2026-12-18), tell me the findings first.
-- OPEN: no full local run of the unit tests on ff91987 (GCC itself crashed twice at random; I may run memtest86+ and tell you the result).
+- PUSHED: 3517a93. Build 50055494587 (ff91987) is in build/ci-package/TapTools-Max, all green; nothing tested by me yet.
+- NOT COMMITTED (run_checks.py --quick: 33 commands, 0 failed): the 12 jsui controls + tap.biquad_calc.js back (javascript/, 10 helps, media/,
+  check_jsui.py, check_package.py, get_package.py copies media/, REVIVAL item 27). Readability done: scripts/fix_help_contrast.py (in
+  run_checks.py; themes in scripts/known/max9-themes.json) recoloured about 880 texts in help/ and patchers/, 0 unreadable in all 30 themes,
+  only colours changed (copies from before in build/local/*-before-contrast/); REVIVAL §10.1 + item 28, CLAUDE.md. My Max shows dark-lazurite.
+  Untracked TapTools-Max.code-workspace: my editor file, not ours.
+- THEN: with my OK commit and push; when its build is green: CURRENT in build/local/testcases/make_test_cases.py = that run, --merge, four
+  checks (rows T1-40..50 in it; T1-50 now "help texts readable"), get_package.py RUN, then give me the steps for T1-01.
+- TO TEST BY ME: T1-01 to T1-50 with the new build (not the older 50055494587 package).
+- OPEN: no full local run of the unit tests on ff91987 (GCC crashed twice at random; memtest86+ advised). Other projects' sessions:
+  patcher_design.py defaults to follow-live and ignores frgb (global CLAUDE.md).
 <!-- /STATE NOW -->
 
 Paths: `<DATA>`, `<WINDOWS>` and `<user>` are placeholders (no private data in the repository); their real values are in the

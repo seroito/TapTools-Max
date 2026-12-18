@@ -91,12 +91,6 @@
      "text": "tap.metallique~",
      "fontsize": 24.0,
      "fontname": "Lato Light",
-     "textcolor": [
-      1.0,
-      1.0,
-      1.0,
-      1.0
-     ],
      "id": "obj-2"
     }
    },
@@ -114,12 +108,6 @@
      "text": "The Ondes Martenot's gong diffuseur, as a driven resonator",
      "fontsize": 13.0,
      "fontname": "Lato Light",
-     "textcolor": [
-      0.92,
-      0.92,
-      0.95,
-      1.0
-     ],
      "id": "obj-3"
     }
    },

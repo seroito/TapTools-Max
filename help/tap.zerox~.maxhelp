@@ -86,7 +86,6 @@
 								"box" : 								{
 									"fontname" : "Helvetica Neue Light",
 									"fontsize" : 12.0,
-									"frgb" : [ 0.501961, 0.501961, 0.501961, 1.0 ],
 									"id" : "obj-27",
 									"linecount" : 2,
 									"maxclass" : "comment",
@@ -94,8 +93,7 @@
 									"numoutlets" : 0,
 									"patching_rect" : [ 260.0, 305.0, 195.0, 36.0 ],
 									"presentation_rect" : [ 305.0, 309.0, 0.0, 0.0 ],
-									"text" : "1st outlet: number of zero crossings per analysis period (normalized).",
-									"textcolor" : [ 0.501961, 0.501961, 0.501961, 1.0 ]
+									"text" : "1st outlet: number of zero crossings per analysis period (normalized)."
 								}
 
 							}
@@ -103,7 +101,6 @@
 								"box" : 								{
 									"fontname" : "Helvetica Neue Light",
 									"fontsize" : 12.0,
-									"frgb" : [ 0.501961, 0.501961, 0.501961, 1.0 ],
 									"id" : "obj-26",
 									"linecount" : 2,
 									"maxclass" : "comment",
@@ -111,8 +108,7 @@
 									"numoutlets" : 0,
 									"patching_rect" : [ 260.0, 345.0, 175.0, 36.0 ],
 									"presentation_rect" : [ 173.0, 350.0, 0.0, 0.0 ],
-									"text" : "2nd outlet: audio rate trigger when zero crossing is detected",
-									"textcolor" : [ 0.501961, 0.501961, 0.501961, 1.0 ]
+									"text" : "2nd outlet: audio rate trigger when zero crossing is detected"
 								}
 
 							}
@@ -313,15 +309,13 @@
 								"box" : 								{
 									"fontname" : "Helvetica Neue Light",
 									"fontsize" : 12.0,
-									"frgb" : [ 0.501961, 0.501961, 0.501961, 1.0 ],
 									"id" : "obj-19",
 									"linecount" : 2,
 									"maxclass" : "comment",
 									"numinlets" : 1,
 									"numoutlets" : 0,
 									"patching_rect" : [ 110.0, 245.0, 210.0, 36.0 ],
-									"text" : "Adding a little DC-offset will help to eliminate line noise from the analysis.",
-									"textcolor" : [ 0.501961, 0.501961, 0.501961, 1.0 ]
+									"text" : "Adding a little DC-offset will help to eliminate line noise from the analysis."
 								}
 
 							}

@@ -80,18 +80,6 @@
      "fontface": 3,
      "fontname": "Arial",
      "fontsize": 20.871338,
-     "frgb": [
-      0.2,
-      0.2,
-      0.2,
-      1.0
-     ],
-     "textcolor": [
-      0.2,
-      0.2,
-      0.2,
-      1.0
-     ],
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
@@ -110,18 +98,6 @@
      "maxclass": "comment",
      "fontname": "Arial",
      "fontsize": 12.754705,
-     "frgb": [
-      0.2,
-      0.2,
-      0.2,
-      1.0
-     ],
-     "textcolor": [
-      0.2,
-      0.2,
-      0.2,
-      1.0
-     ],
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
@@ -140,12 +116,6 @@
      "maxclass": "comment",
      "fontname": "Verdana",
      "fontsize": 10.0,
-     "frgb": [
-      0.658824,
-      0.658824,
-      0.658824,
-      1.0
-     ],
      "numinlets": 1,
      "numoutlets": 0,
      "patching_rect": [
@@ -218,12 +188,6 @@
      "spacing_x": 0.0,
      "spacing_y": 0.0,
      "text": "open tap.convolve~ reference",
-     "textcolor": [
-      0.283,
-      0.365,
-      0.488,
-      1.0
-     ],
      "textoncolor": [
       0.27,
       0.35,
@@ -314,13 +278,7 @@
       232.0,
       18.0
      ],
-     "text": "a reverb IR, cabinet, or any sound to convolve with",
-     "frgb": [
-      0.658824,
-      0.658824,
-      0.658824,
-      1.0
-     ]
+     "text": "a reverb IR, cabinet, or any sound to convolve with"
     }
    },
    {
@@ -391,13 +349,7 @@
       200.0,
       18.0
      ],
-     "text": "(feeds both L and R inputs)",
-     "frgb": [
-      0.658824,
-      0.658824,
-      0.658824,
-      1.0
-     ]
+     "text": "(feeds both L and R inputs)"
     }
    },
    {
