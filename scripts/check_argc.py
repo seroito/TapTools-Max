@@ -10,7 +10,10 @@ argv[0] of a "wait" without a number. Looked at: functions with parameters "long
 (exit status 1): a read of ATOMS[...], *ATOMS, ATOMS->... or atom_get...(ATOMS) that no test of the count stands before:
 neither in an enclosing if/for/while/switch/case, nor in the same condition, nor an earlier "if (count ...) return".
 Also reported: a loop up to and including the count that reads ATOMS[index] (jcom.cueManager, every cue line).
-It does not judge whether the test is the right one (argc > 1 for argv[1]); it finds reads without any test.
+It does not judge whether the test is the right one (argc > 1 for argv[1]), with one exception: a read past the first
+atom (ATOMS[1], ATOMS[2], ... or ATOMS after ATOMS++ / ATOMS +=) under tests that only say the count is not 0 (if (argc),
+argc > 0, argc >= 1, argc != 0; if (!argc) return): boids2d/boids3d's set_pos read 2-3 atoms after "if (argc)" (2026-12-19).
+A function that lowers the count as it moves the pointer (argc--, argv++: jcom.parameter, the SDK's uitester) is fine.
 Before fixing a finding, follow every caller (2026-12-16): jcom.parameter passes a count of 0 with a valid current value,
 so "count ? value : 0" would have set jcom.ui's gain to 0. Max's atom_get... functions return 0 or the empty name for NULL.
 Places looked at and found harmless: --known FILE, one per line: file<TAB>function ("#" = comment).
@@ -85,23 +88,40 @@ def findings(text):
         for m in re.finditer(r'\b(\w+)\s*=\s*[^;=]*\b%s\b' % count, body):
             names.add(m.group(1))
         cnt = re.compile(r'\b(%s)\b' % '|'.join(map(re.escape, names)))
-        safe = []
+        safe, strong = [], []         # strong: a test that says more than "the count is not 0"
+        c_ = r'\(*\s*(?:%s)\s*\)*' % cnt.pattern
+        nonzero = re.compile(r'\s*%s\s*(?:(?:>|!=)\s*0|>=\s*1)?\s*$' % c_)
+        zero = re.compile(r'\s*(?:!\s*%s|%s\s*(?:==\s*0|<\s*1|<=\s*0))\s*$' % (c_, c_))
         for m in re.finditer(r'\b(if|for|while|switch)\s*\(', body):
             c = close(body, m.end() - 1, '(', ')')
             stop = statement_end(body, c + 1)
-            if not cnt.search(body[m.end():c]):
+            cond = body[m.end():c]
+            if not cnt.search(cond):
                 continue
             safe.append((m.start(), stop))
+            weak = m.group(1) == 'if' and nonzero.match(cond)
+            if not weak:
+                strong.append((m.start(), stop))
             e = re.compile(r'\s*else\b').match(body, stop) if m.group(1) == 'if' else None
             if m.group(1) == 'if':
                 first = stop
                 if e:
                     safe.append((e.end(), statement_end(body, e.end())))
+                    strong.append(safe[-1])
                 if JUMP.search(body[c:first]):
                     safe.append((first, len(body)))
+                    if not zero.match(cond):
+                        strong.append(safe[-1])
         read = re.compile(r'(?<![\w.>&*])%s\s*(\[|->)|(?<![\w)\]])\*\s*%s\b(?!\s*[,=])|\batom_get\w+\s*\(\s*&?\s*%s\b' % ((re.escape(atoms),) * 3))
         for m in read.finditer(body):
             if any(a <= m.start() < b for a, b in safe):
+                walks = re.search(r'(?:%s)\s*(?:--|-=)|--\s*(?:%s)\b' % (cnt.pattern, cnt.pattern), body)
+                later = re.match(r'%s\s*\[\s*([1-9]\d*)\s*\]' % re.escape(atoms), body[m.start():]) or \
+                    not walks and re.search(r'(?:\b%s\s*(?:\+\+|\+=|=\s*%s\s*\+)|\+\+\s*%s\b)' % ((re.escape(atoms),) * 3),
+                              body[:m.start()])
+                if later and not any(a <= m.start() < b for a, b in strong):
+                    out.append((s.count('\n', 0, start + m.start()) + 1, name, 'past the first atom, but the test only '
+                                'says the count is not 0: ' + ' '.join(body[m.start():].split(';')[0].split())[:60]))
                 continue
             line_start = body.rfind(';', 0, m.start()) + 1
             if cnt.search(body[line_start:m.start()]) and re.search(r'\?|&&|\|\|', body[line_start:m.start()]):
@@ -147,6 +167,18 @@ SAMPLES = [   # (code, number of findings)
     ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { long i; for (i = 0; i <= argc; i++) f(atom_getfloat(argv+i)); }', 1),
     ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { long i; for (i = 1; i <= argc; i++) f(argv[i-1]); }', 0),
     ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { switch (argc) { case 1: f(argv[0]); break; } }', 0),
+    # past the first atom after a test that only says "not 0" (boids2d set_pos, 2026-12-19)
+    ('void a(F b, Symbol *m, short argc, Atom *argv) { int id; if(argc) { id = argv->a_w.w_long; argv++; '
+     'for(i=0;i<2;i++) { if(argv->a_type == A_FLOAT) { t[i] = argv->a_w.w_float; argv++; } } } }', 2),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc > 0) f(argv[0], argv[1]); }', 1),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (!argc) return; f(argv[2]); }', 1),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc > 1) f(argv[0], argv[1]); }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc < 2) return; f(argv[1]); }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc) { for (i = 0; i < argc; i++) { f(argv); argv++; } } }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc == 3) { f(argv[0]); argv++; g(argv->a_w.w_long); } }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc) { if (argc > 1) f(argv[1]); } }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc) { f(argv); argc--; argv++; if (argc) g(argv->a_w.w_sym); } }', 0),
+    ('void a(t_x *x, t_symbol *s, long argc, t_atom *argv) { if (argc--) r = atom_getfloat(argv++); if (argc--) g = atom_getfloat(argv++); }', 0),
 ]
 
 

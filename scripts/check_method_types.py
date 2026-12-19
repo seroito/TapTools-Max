@@ -8,8 +8,9 @@ copies in the other projects, keep them the same).
 
 Max calls a handler with the types it was registered with, whatever the (method) cast hides
 from the compiler: A_FLOAT/A_DEFFLOAT arrive as a double, A_LONG/A_DEFLONG as t_atom_long,
-A_SYM as a pointer, A_GIMME as (symbol, long count, atoms). Checked for class_addmethod, class_new
-and LitterPower's LitterAdd.../LitterSetupClass. ERROR:
+A_SYM as a pointer, A_GIMME as (symbol, long count, atoms). Checked for class_addmethod, class_new,
+LitterPower's LitterAdd.../LitterSetupClass and the old API Max 9 still has (setup, addmess,
+addbang, addint, addfloat, addinx, addftx; e.g. boids2d/boids3d, 2026-12-19). ERROR:
   - a parameter of another kind. Found: Litter Power's "rel", A_DEFFLOAT with a handler that took
     a float, so it read half of a double (rel 0.5 arrived as 0); lp.chichi's inlet, A_FLOAT with
     an integer handler (garbage); lp.crabelms' "set", A_FLOAT with a list handler (crash);
@@ -145,16 +146,17 @@ def check_code(code, others='', short_argc='ERROR'):
     """Problems (level, line, text), number of handlers checked, handlers not found. `others`:
     further code in which the handlers may be defined."""
     problems, n, missing = [], 0, []
-    for m in re.finditer(r'\b(class_addmethod|class_new|LitterSetupClass|LitterSetupClassGimme|'
-                         r'LitterAdd(?:Bang|Int|Float|Mess\d|Gimme|Cant))\s*\(', code):
+    for m in re.finditer(r'(?<![\w.>])(class_addmethod|class_new|LitterSetupClass|LitterSetupClassGimme|'
+                         r'LitterAdd(?:Bang|Int|Float|Mess\d|Gimme|Cant)|setup|addmess|addbang|addint|addfloat|'
+                         r'addinx|addftx)\s*\(', code):
         args, call = split_args(balanced(code, m.end() - 1)), m.group(1)
         at = {'class_addmethod': 1, 'class_new': 1, 'LitterSetupClass': 3,
-              'LitterSetupClassGimme': 3}.get(call, 0)
+              'LitterSetupClassGimme': 3, 'setup': 1}.get(call, 0)
         if len(args) <= at or not re.match(CAST, args[at]):
             continue                                    # a prototype or a wrapper's own body
         line = code.count('\n', 0, m.start()) + 1
         func = re.sub(r'^.*::', '', re.sub(CAST, '', args[at]).strip(' ()&'))
-        new = at == 3 or call == 'class_new'
+        new = at == 3 or call in ('class_new', 'setup')
         if call == 'LitterSetupClass':
             arr = re.search(r'\b%s\s*\[?\w*\]?\s*=\s*\{([^}]*)\}' % re.escape(args[6]), code)
             if not arr:
@@ -167,9 +169,17 @@ def check_code(code, others='', short_argc='ERROR'):
             rest = ['A_CANT']
         elif call in ('LitterAddInt', 'LitterAddFloat', 'LitterAddBang'):
             rest = {'Int': ['A_LONG'], 'Float': ['A_FLOAT'], 'Bang': []}[call[9:]]
+        elif call in ('addbang', 'addint', 'addfloat', 'addinx', 'addftx'):
+            rest = {'addbang': [], 'addint': ['A_LONG'], 'addfloat': ['A_FLOAT'],
+                    'addinx': ['A_LONG'], 'addftx': ['A_FLOAT']}[call]
         else:
             rest = args[5 if new else at + 2:]
-        name = args[at + 1] if not new and len(args) > at + 1 else '' if new else call[9:].lower()
+        if call in ('addbang', 'addint', 'addfloat'):
+            name = call[3:]
+        elif call in ('addinx', 'addftx'):
+            name = ('in' if call == 'addinx' else 'ft') + (args[1] if len(args) > 1 else '?')
+        else:
+            name = args[at + 1] if not new and len(args) > at + 1 else '' if new else call[9:].lower()
         label = 'new object' if new else name.strip('"')
         types = [t for t in (re.sub(r'^.*::', '', a) for a in rest) if re.fullmatch(r'A_[A-Z]+', t)]
         text = '%s (%s, %s): ' % (label, func, ' '.join(types) or 'no arguments')
@@ -177,7 +187,7 @@ def check_code(code, others='', short_argc='ERROR'):
         def report(level, what):
             problems.append((level, line, text + what))
 
-        if call in ('class_addmethod', 'class_new') and not (
+        if call in ('class_addmethod', 'class_new', 'setup', 'addmess') and not (
                 rest and re.fullmatch(r'0[lL]?|NULL|nullptr|NIL|A_NOTHING|(\w+::)+A_NOTHING|\(\(void ?\*\) ?0\)',
                                       rest[-1])):
             report('ERROR', 'the type list does not end with 0')
@@ -255,6 +265,18 @@ def self_test():
         ('void F(t* x) { y = _sym_float32; } void ext_main(void* r){common_symbols_init(); '
          'class_addmethod(c, (method) F, "bang", 0);}', 0),
         ('void t::F(t* x, float v) { } void m(){class_addmethod(c, (method) t::F, "float", A_FLOAT, 0);}', 1),
+        # the old API (boids2d/boids3d, 2026-12-19)
+        ('void* N(long n, long m) { } void m(){setup((t_messlist **) &c, (method) N, (method) 0L, 8, 0L, '
+         'A_LONG, A_DEFLONG, 0);}', 0),
+        ('void* N(float n) { } void m(){setup((t_messlist **) &c, (method) N, 0L, 8, 0L, A_DEFFLOAT, 0);}', 1),
+        ('void F(t* x, double v) { } void m(){addmess((method) F, "minspeed", A_FLOAT, 0);}', 0),
+        ('void F(t* x, float v) { } void m(){addmess((method) F, "minspeed", A_FLOAT, 0);}', 1),
+        ('void F(t* x, double v) { } void m(){addmess((method) F, "minspeed", A_FLOAT);}', 1),
+        ('void F(t* x, long v) { } void m(){addint((method) F);}', 0),
+        ('void F(t* x, double v) { } void m(){addint((method) F);}', 1),
+        ('void F(t* x, float v) { } void m(){addftx((method) F, 2);}', 1),
+        ('void F(t* x, double v) { } void m(){addfloat((method) F);}', 0),
+        ('void F(t* x) { } void m(){addbang((method) F);}', 0),
     ]
     wrong = 0
     for code, expect in cases:
@@ -288,7 +310,7 @@ def main():
     handlers = lost = 0
     count = {'ERROR': 0, 'WARN': 0}
     for f, code in codes.items():
-        if not re.search(r'\b(class_addmethod|class_new|dsp_addv?|Litter\w+)\s*\(', code):
+        if not re.search(r'\b(class_addmethod|class_new|dsp_addv?|Litter\w+|setup|addmess)\s*\(', code):
             continue
         # A handler may be defined in another file of the same folder
         near = '\n'.join(c for g, c in codes.items()
