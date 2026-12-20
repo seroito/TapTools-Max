@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "id": "obj-1",
-     "maxclass": "panel",
-     "patching_rect": [
-      20,
-      15,
-      640,
-      95
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0
-    }
-   },
-   {
-    "box": {
      "id": "obj-2",
      "maxclass": "comment",
      "patching_rect": [
@@ -533,6 +502,37 @@
      "text": "Try: sweep the slider slowly from the bottom. Nothing happens for the first stretch \u2014 do not adjust your set, that dead travel is the instrument. Then the whole 50 dB arrives in a short distance, steepening through the middle and flattening at the top. Compare against a plain gain~ fader on the same tone: the difference is where in the gesture the loudness actually changes, which is the whole reason the key is famous. It works on anything, not just an ondes \u2014 try it on a guitar as a swell pedal.",
      "fontsize": 12.0,
      "fontname": "Arial"
+    }
+   },
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "panel",
+     "patching_rect": [
+      20,
+      15,
+      640,
+      95
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0
     }
    }
   ],

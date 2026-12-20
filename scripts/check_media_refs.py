@@ -2,7 +2,8 @@
 """List media files (audio, video, pictures) that patchers and help files refer to, and check them.
 
 Usage:  check_media_refs.py [--known FILE] DIR MAX_RESOURCES [-v]
-        check_media_refs.py [--known FILE] --paths-only DIR      (no Max needed: only PATH, e.g. in CI)
+        check_media_refs.py [--known FILE] --paths-only DIR      (no Max needed: only PATH and PICT, e.g. in CI)
+        check_media_refs.py --self-test
 
 DIR            a package or source folder with .maxpat/.maxhelp files (searched recursively)
 MAX_RESOURCES  the resources folder of a Max 9 installation (Windows: <WINDOWS>/Program Files/
@@ -11,6 +12,9 @@ MAX_RESOURCES  the resources folder of a Max 9 installation (Windows: <WINDOWS>/
 Rule (user, 2026-12-09): media are named by file name only, from Max 9's own media; never a path from
 someone's computer. Reported:
   PATH     a full path (/Users/..., /Applications/..., C:/..., Volume:/...): replace by a Max 9 file name
+  PICT     a PICT picture (.pct/.pict): Max 9 cannot read PICT ("GWorldFromPict: no longer supported"), whether
+           the file is there or not; Max 9 has its own defaults as .png (MatrixDefaultBkgnd.png, ...) or convert
+           it (2026-12-20, oldbus home5: matrixctrl named Max 4's MatrixDefault*.pct, also as cellpict)
   MISSING  a bare name found neither in MAX_RESOURCES nor in DIR (e.g. a Max 5 .pct that is .png in Max 9)
   ok       (only with -v) found
 Format strings, file-type filters and example output also match; read each hit. Exit status 1 when
@@ -25,10 +29,38 @@ import sys
 EXT = r'(aif|aiff|wav|flac|ogg|mp3|m4a|caf|sd2|au|mov|mp4|avi|m4v|jpg|jpeg|png|gif|pct|pict|tif|tiff|bmp|svg|jxf)'
 TOKEN = re.compile(r'[^\s"\'\[\]]*\.' + EXT + r'\b', re.I)
 ABSOLUTE = re.compile(r'^([A-Za-z]:|/|[^/]+:/)')
-KEYS = ('text', 'pic', 'filename', 'bkgndpict', 'knobpict', 'pictures')
+KEYS = ('text', 'pic', 'filename', 'bkgndpict', 'cellpict', 'knobpict', 'pictures')
+
+
+def self_test():
+    import subprocess, tempfile
+    box = lambda **k: {'box': dict({'maxclass': 'matrixctrl', 'id': 'obj-1'}, **k)}
+    cases = [  # (box attributes, paths-only output kinds)
+        ({'bkgndpict': 'MatrixDefaultBkgnd.pct', 'cellpict': 'MatrixDefaultCell.pct'}, ['PICT', 'PICT']),
+        ({'bkgndpict': 'MatrixDefaultBkgnd.png', 'cellpict': 'MatrixDefaultCell.png'}, []),
+        ({'cellpict': 'x.pict'}, ['PICT']),
+        ({'text': 'buffer~ a /Users/someone/x.aif'}, ['PATH']),
+        ({'text': 'buffer~ a nowhere.aif'}, []),                     # MISSING needs Max's resources: not in --paths-only
+        (None, []),                                                 # JSON without "patcher" (preset data): skipped
+    ]
+    bad = 0
+    for attrs, want in cases:
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, 'p.maxpat'), 'w', encoding='utf-8') as f:
+                json.dump({'patcher': {'boxes': [box(**attrs)]}} if attrs else {'preset_data': []}, f)
+            out = subprocess.run([sys.executable, os.path.abspath(__file__), '--paths-only', d],
+                                 capture_output=True, text=True)
+            kinds = [l.split()[0] for l in out.stdout.splitlines() if not l.startswith('found')]
+            if kinds != want or out.returncode != (1 if want else 0):
+                bad += 1
+                print('self-test: %r gave %r (exit %d), expected %r' % (attrs, kinds, out.returncode, want))
+    print('self-test: %d cases, %d wrong' % (len(cases), bad))
+    return 1 if bad else 0
 
 
 def main():
+    if sys.argv[1:] == ['--self-test']:
+        return self_test()
     args = [a for a in sys.argv[1:] if a != '-v']
     verbose = '-v' in sys.argv
     known = set()
@@ -57,6 +89,8 @@ def main():
                 doc = json.load(open(path, encoding='utf-8', errors='replace'))
             except ValueError:
                 continue
+            if not isinstance(doc, dict) or 'patcher' not in doc:
+                continue                    # JSON but no patcher (e.g. preset data saved as .maxpat)
 
             def walk(patcher):
                 for entry in patcher.get('boxes', []):
@@ -69,7 +103,8 @@ def main():
                             for m in TOKEN.finditer(s):
                                 t = m.group(0)
                                 base = re.split(r'[/\\:]', t)[-1].lower()
-                                kind = 'PATH' if ABSOLUTE.match(t) else ('ok' if base in present else 'MISSING')
+                                kind = ('PATH' if ABSOLUTE.match(t) else 'PICT' if base.endswith(('.pct', '.pict'))
+                                        else 'ok' if base in present else 'MISSING')
                                 refs.setdefault((kind, t, box.get('maxclass')), set()).add(os.path.relpath(path, folder))
                     if 'patcher' in box:
                         walk(box['patcher'])

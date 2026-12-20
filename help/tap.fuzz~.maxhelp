@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "id": "obj-1",
-     "maxclass": "panel",
-     "patching_rect": [
-      20,
-      15,
-      640,
-      95
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0
-    }
-   },
-   {
-    "box": {
      "id": "obj-2",
      "maxclass": "comment",
      "patching_rect": [
@@ -590,6 +559,37 @@
      "text": "Try: start clean and walk gain up \u2014 the second stage is what saturates, so most of the change happens in the first half of the knob. Then bring edge up for the corner, and asymmetry for the even harmonics that make it sound lopsided rather than merely loud. contrast is the scoop this class of pedal is known for; it is a real mid cut, not a fader.",
      "fontsize": 12.0,
      "fontname": "Arial"
+    }
+   },
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "panel",
+     "patching_rect": [
+      20,
+      15,
+      640,
+      95
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0
     }
    }
   ],

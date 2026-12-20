@@ -1,0 +1,3 @@
+# check_patcher_structure.py: places looked at and kept, one problem per line as printed.
+# tap.xy-dragdialsui: an empty comment from the 2014 help lies on the grey panel and is drawn behind it; it has no text, so nothing is hidden (2026-12-20).
+tap.xy-dragdialsui.maxhelp: comment obj-129 "" is drawn behind panel obj-21

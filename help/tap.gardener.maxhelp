@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "id": "obj-1",
-     "maxclass": "panel",
-     "patching_rect": [
-      20.0,
-      15.0,
-      640.0,
-      95.0
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0
-    }
-   },
-   {
-    "box": {
      "id": "obj-2",
      "maxclass": "comment",
      "patching_rect": [
@@ -531,6 +500,37 @@
      "numinlets": 1,
      "numoutlets": 0,
      "text": "This chain is tap.garden~ with the lid off. Leave it alone for three seconds and the wind starts; plant by hand and it drops and waits again. One difference worth knowing: here the ring runs on Max's scheduler, so returns land within a millisecond of the grid rather than exactly on it, as they do inside the monolith."
+    }
+   },
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "panel",
+     "patching_rect": [
+      20.0,
+      15.0,
+      640.0,
+      95.0
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0
     }
    }
   ],

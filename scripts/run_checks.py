@@ -26,7 +26,7 @@ CHECKS = [
     ['check_min_args.py'] + SOURCES,                                # the same for Min's messages
     ['check_alloc_pairs.py'] + SOURCES,                             # memory is freed by the family that allocated it
     ['check_package.py'],                                           # help, reference, unit test per object; tap.* boxes
-    ['check_patcher_structure.py', 'help', 'patchers', 'runtime-tests/patchers'],      # box ids, cords
+    ['check_patcher_structure.py', '--known', 'scripts/known/patcher_structure.known', 'help', 'patchers', 'runtime-tests/patchers'],      # box ids, cords, text behind panels
     ['check_media_refs.py', '--known', 'scripts/known/media_refs.known', '--paths-only', 'help'],       # no path from someone's computer
     ['check_media_refs.py', '--paths-only', 'patchers'],
     ['check_links.py', 'help', 'docs', 'patchers'],
@@ -37,7 +37,7 @@ CHECKS = [
     ['check_restart_prompt.py'],                                    # notes/restart-prompt.md: short, its files exist, no local path
     ['check_cli.py', 'scripts', 'scripts/legacy-inventory'],        # unknown options are refused
 ]
-PACKAGE = [['check_package.py'], ['check_patcher_structure.py'], ['check_links.py'], ['check_windows.py'], ['check_fonts.py']]
+PACKAGE = [['check_package.py'], ['check_patcher_structure.py', '--known', os.path.join(ROOT, 'scripts', 'known', 'patcher_structure.known')], ['check_links.py'], ['check_windows.py'], ['check_fonts.py']]
 BUILD = os.path.join('build', 'local', 'asan')
 FLAGS = '-fsanitize=address,undefined -fno-sanitize=vptr'     # vptr: the Min-API calls its objects while they are being made
 

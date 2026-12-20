@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "maxclass": "panel",
-     "patching_rect": [
-      20,
-      15,
-      640,
-      95
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0,
-     "id": "obj-1"
-    }
-   },
-   {
-    "box": {
      "maxclass": "comment",
      "patching_rect": [
       30,
@@ -644,6 +613,37 @@
      "fontsize": 12.0,
      "fontname": "Arial",
      "id": "obj-33"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "panel",
+     "patching_rect": [
+      20,
+      15,
+      640,
+      95
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0,
+     "id": "obj-1"
     }
    }
   ],

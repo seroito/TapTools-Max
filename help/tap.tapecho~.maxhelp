@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "id": "obj-1",
-     "maxclass": "panel",
-     "patching_rect": [
-      20,
-      15,
-      640,
-      95
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0
-    }
-   },
-   {
-    "box": {
      "id": "obj-2",
      "maxclass": "comment",
      "patching_rect": [
@@ -697,6 +666,37 @@
      "text": "Try: start the clicks and set the head layout \u2014 four evenly spaced heads, then the Copicat-style three. Then push past unity (drive 0.7, regen 1.35) and pull your hands off with input 0.: the loop keeps building on what you already gave it, bounded by the saturator rather than by a gain cap. Ride darken while it howls, then bring it home \u2014 or hit clear, the eject button. Drop drive to 0 mid-howl and the effective regen falls back to 1.0: the attribute keeps its value and returns when drive does.",
      "fontsize": 12.0,
      "fontname": "Arial"
+    }
+   },
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "panel",
+     "patching_rect": [
+      20,
+      15,
+      640,
+      95
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0
     }
    }
   ],

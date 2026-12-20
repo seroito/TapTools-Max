@@ -48,37 +48,6 @@
   "boxes": [
    {
     "box": {
-     "id": "obj-1",
-     "maxclass": "panel",
-     "patching_rect": [
-      20,
-      15,
-      640,
-      95
-     ],
-     "numinlets": 1,
-     "numoutlets": 0,
-     "mode": 0,
-     "proportion": 0.5,
-     "bgmode": 0,
-     "bgfillcolor_type": "gradient",
-     "bgfillcolor_color1": [
-      0.29,
-      0.31,
-      0.373,
-      1.0
-     ],
-     "bgfillcolor_color2": [
-      0.2,
-      0.2,
-      0.26,
-      1.0
-     ],
-     "bgfillcolor_angle": 270.0
-    }
-   },
-   {
-    "box": {
      "id": "obj-2",
      "maxclass": "comment",
      "patching_rect": [
@@ -500,6 +469,37 @@
      "numinlets": 1,
      "numoutlets": 0,
      "text": "Try: open record 0, play a phrase, close it; repeat on loops 1 and 2 with different material. Then stop playing. With incommensurate lengths the composite period (the period message) runs to hours \u2014 or to inf, which is the point. Run sources through tap.discreet~ first for tape breath."
+    }
+   },
+   {
+    "box": {
+     "id": "obj-1",
+     "maxclass": "panel",
+     "patching_rect": [
+      20,
+      15,
+      640,
+      95
+     ],
+     "numinlets": 1,
+     "numoutlets": 0,
+     "mode": 0,
+     "proportion": 0.5,
+     "bgmode": 0,
+     "bgfillcolor_type": "gradient",
+     "bgfillcolor_color1": [
+      0.29,
+      0.31,
+      0.373,
+      1.0
+     ],
+     "bgfillcolor_color2": [
+      0.2,
+      0.2,
+      0.26,
+      1.0
+     ],
+     "bgfillcolor_angle": 270.0
     }
    }
   ],
