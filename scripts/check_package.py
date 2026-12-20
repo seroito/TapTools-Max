@@ -15,6 +15,10 @@ Objects are the folders of source/projects and the abstractions in patchers/. Re
                                  longer supported" in Max.exe, 2026-12-18); convert it to PNG (tap.twinsliderui.js)
   no help: SCRIPT                a script in javascript/ that no help uses and that has no help of its own
   wrong externals                PACKAGE only: not exactly one 64-bit Windows external per folder of source/projects
+  load order                     an abstraction in patchers/ whose state comes from patcherargs, loadbang or loadmess into a box that
+                                 also gets messages from an inlet, while no inlet can ask that source again: a parent that sends from
+                                 its own loadbang may come first (no order between them in Max), and the box works in its default state
+                                 (tap.ascii, 2026-12-20: tap.itoa still in atoi mode, a folder became "54presets")
 Looked at and left: known/package.known, one line per finding as printed ("#" = comment). A line there that is no
 longer found is reported too. Pattern: LitterPower's tools/check_package.py; tap.* names: legacy-inventory.
 """
@@ -159,7 +163,7 @@ def main(argv):
     externals = {d.replace('_tilde', '~') for d in os.listdir(projects) if os.path.isdir(os.path.join(projects, d))}
     abstractions = {f[:-7] for f in os.listdir(os.path.join(top, 'patchers')) if f.endswith('.maxpat')}
     have, mapped = tap_inventory.package_names(ROOT)
-    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped)) | check_scripts(top)
+    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped)) | check_scripts(top) | check_load_order(top)
     if argv:
         found |= check_externals(top, externals)
     else:
@@ -176,6 +180,53 @@ def main(argv):
         print('in known/package.known but fine now, remove it: ' + line)
     print('%d externals, %d abstractions, %d findings (%d more known)' % (len(externals), len(abstractions), len(new) + len(gone), len(known & found)))
     return 1 if new or gone or not externals else 0
+
+
+LOAD_SOURCES = ('patcherargs', 'loadbang', 'loadmess')
+
+
+def load_order(patcher, name):
+    """Findings 'load order: SOURCE -> BOX in NAME' for one patcher and its subpatchers."""
+    found = set()
+    bx = {e['box']['id']: e['box'] for e in patcher.get('boxes', [])}
+    out = {}
+    for e in patcher.get('lines', []):
+        ln = e['patchline']
+        out.setdefault(ln['source'][0], []).append(ln['destination'][0])
+
+    def below(start):
+        """The boxes below start, nearest first (breadth first)."""
+        seen, todo = [], list(start)
+        while todo:
+            i = todo.pop(0)
+            for j in out.get(i, []):
+                if j not in seen:
+                    seen.append(j)
+                    todo.append(j)
+        return seen
+    inlets = [i for i, b in bx.items() if b.get('maxclass') == 'inlet']
+    from_inlets = set(below(inlets))
+    for i, b in bx.items():
+        word = str(b.get('text', '')).split(' ')[0]
+        if b.get('maxclass') == 'newobj' and word in LOAD_SOURCES and i not in from_inlets:
+            for j in [j for j in below([i]) if j in from_inlets]:
+                if bx[j].get('maxclass') not in ('outlet', 'message'):
+                    found.add('load order: %s -> %s in %s' % (word, bx[j].get('text', bx[j].get('maxclass')), name))
+                    break
+    for b in bx.values():
+        if isinstance(b.get('patcher'), dict):
+            found |= load_order(b['patcher'], name)
+    return found
+
+
+def check_load_order(top):
+    found = set()
+    folder = os.path.join(top, 'patchers')
+    for f in sorted(os.listdir(folder)):
+        if f.endswith('.maxpat'):
+            with open(os.path.join(folder, f), encoding='utf-8') as h:
+                found |= load_order(json.load(h)['patcher'], f)
+    return found
 
 
 def self_test():
@@ -205,6 +256,19 @@ def self_test():
             | {'PICT: old.pct in tap.a~.maxhelp'},
             {'not a 64-bit Windows external: tap.c~.mxe64', 'external missing: tap.d~.mxe64'},
             {'no such file: gone.tif in tap.alone.js', 'PICT: knob.pct in tap.alone.js', 'no help: tap.alone.js'}]
+    # load order: the old tap.ascii (mode only from patcherargs, at load time) is found, the new one (asks again) is not
+    original = os.path.join(HERE, 'known', 'abstraction-original', 'tap.ascii.maxpat')
+    with open(original, encoding='utf-8') as h:
+        got.append(load_order(json.load(h)['patcher'], 'tap.ascii.maxpat'))
+    want.append({'load order: patcherargs -> route 0 1 atoi itoa in tap.ascii.maxpat'})
+    with open(os.path.join(ROOT, 'patchers', 'tap.ascii.maxpat'), encoding='utf-8') as h:
+        got.append(load_order(json.load(h)['patcher'], 'tap.ascii.maxpat'))
+    want.append(set())
+    lb = {'boxes': [{'box': {'id': 'i', 'maxclass': 'inlet'}}, {'box': {'id': 'l', 'maxclass': 'newobj', 'text': 'loadbang'}},
+                    {'box': {'id': 'd', 'maxclass': 'newobj', 'text': 'delay 5'}}],
+          'lines': [{'patchline': {'source': ['i', 0], 'destination': ['l', 0]}}, {'patchline': {'source': ['l', 0], 'destination': ['d', 0]}}]}
+    got.append(load_order(lb, 'lb'))         # tap.loadbang: its inlet fires the loadbang again
+    want.append(set())
     print('self-test: ' + ('ok' if got == want else 'FAILED %r' % got))
     return 0 if got == want else 1
 

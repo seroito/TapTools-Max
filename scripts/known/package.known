@@ -19,3 +19,6 @@ no unit test: tap.jit.proximity
 no help: tap.2dknobui.js
 no help: tap.3dknobui.js
 no help: tap.biquad_calc.js
+# Load order (2026-12-20): tap.filterbank~ sends its exact 24 frequencies at loadbang; since 2026-12-20 its fffb~ has the arguments
+# "24 20 1.35", which give the same frequencies within 1.25 % from the moment it is created, so audio before loadbang is filtered right.
+load order: loadbang -> fffb~ 24 20 1.35 in tap.filterbank~.maxpat

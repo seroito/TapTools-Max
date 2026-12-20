@@ -66,6 +66,7 @@
 	<attributelist>
 		<attribute name="mode" get="1" set="1" type="symbol" size="1">
 			<digest>Switches between <m>atoi</m> and <m>itoa</m> conversion</digest>
+			<description>Set it with the argument (<m>atoi</m> or <m>itoa</m>) or with <m>@mode</m>. It applies from the very first message, also when the patcher around it sends that message from its own <o>loadbang</o>. A later <m>mode</m> message changes it, and the argument does not set it back. <o>tap.atoi</o> and <o>tap.itoa</o> are fixed to their mode in the same way.</description>
 		</attribute>
 	</attributelist>
 	

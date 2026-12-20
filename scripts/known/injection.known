@@ -5,7 +5,9 @@ autorun	.claude/settings.json	sha256 ef056e55192969b7dfa2e7286657886425112eb7c8d
 comment	.github/pull_request_template.md	*
 # upstream's own file, left as it is (read rights only)
 not pinned	.github/workflows/style.yml	*
-patcher	patchers/tap.xml.sax.maxpat	"text" : "mxj tap_xml_sax"
+patcher	patchers/tap.xml.sax.maxpat	"text": "mxj tap_xml_sax"
+# the 2026 original kept as counter-test for the load-order check (run_abstractions.py)
+patcher	scripts/known/abstraction-original/tap.xml.sax.maxpat	"text" : "mxj tap_xml_sax"
 invisible	runtime-tests/README.md	red shows pass/fail live.
 patcher	patchers/tap.myip.maxpat	"text" : "mxj tap_myip"
 # our own marker comment in the restart prompt (the same as in LitterPower and JamomaCore)

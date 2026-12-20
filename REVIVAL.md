@@ -1946,6 +1946,27 @@ The help patchers and reference pages are the old ones from the history; links t
     from before, 829 unreadable texts instead of 458. JamomaCore and ag.granular take this copy over in their own sessions.
   - umenu: its `bgcolor` is an invisible legacy attribute; six menus on white got the same white as `bgfillcolor` and dark text.
 
+- **Load order of tap.ascii, tap.itoa, tap.atoi** (found 2026-12-20 in oldbus, Max 9 console "folder: 54presets: not a folder"): tap.ascii
+  set its mode only through patcherargs, at load time; a parent that sends from its own loadbang may come first (Max gives no order), so
+  [tap.itoa] (= [tap.ascii 1]) still converted in atoi mode: 68 58 47 ("D:/") became 54 56 32 ..., the folder "54presets". The 2014
+  abstractions wrapped the compiled tap.ascii, which set its mode at creation; the fault came with the 2026 abstraction (8316a67). Now:
+  tap.ascii asks patcherargs (bang, Max 9 refpage) once when the first message arrives, through onebang, before passing it on; what
+  patcherargs sends by itself at load time goes into a closed gate, so a mode message is never overridden by the argument. tap.itoa and
+  tap.atoi have their own mode as the gate's initial state (gate 2 2 / gate 2 1), set at creation; "mode" messages still switch them;
+  tap.atoi keeps its unused right outlet. Checks: `check_package.py` rule "load order" (the old tap.ascii in
+  `scripts/known/abstraction-original/` is found); `scripts/run_abstractions.py` runs the real old and new patchers in both load orders
+  (11 cases; the old ones fail every case where the parent comes first or a message must win). The same kind, fixed on the user's word:
+  tap.xml.sax passed its @attributes from patcherargs straight into mxj, so a parent's "process" at load ran before the filename, and a
+  later "filename" message was set back; now it asks patcherargs once at the first message, like tap.ascii. tap.filterbank~: its fffb~
+  had 24 filters at the default frequency until the loadbang sent the list; it now has `fffb~ 24 20 1.35` (fffb~'s arguments: first
+  frequency, ratio), within 1.25 % of the list from creation, and the loadbang still sets the exact values. tap.fft~/tap.ifft~ filled
+  their window only at loadbang: a [dspstate~] -> [sel 1] now fills it again when audio starts. The old files are in
+  `scripts/known/abstraction-original/`; known: filterbank's loadbang (`scripts/known/package.known`).
+- **Header panels drawn over their titles** (2026-12-20, found by oldbus's newer `check_patcher_structure.py`, rule "drawn behind panel"):
+  19 helps that came from upstream (tap.airport~ ... tap.triode~) have the header panel as their FIRST box; Max 9 draws a box later in the
+  file further back, so the panel covered the title and subtitle. The panel is now the last box (only the order of lines changed; each file
+  reads back to the same content). Kept: an empty comment under a panel in tap.xy-dragdialsui (`scripts/known/patcher_structure.known`).
+
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
 Package = this repository folder (`help`, `docs`, `patchers`, `init`, `java-classes`, ...) plus the
@@ -2000,6 +2021,12 @@ unit tests on Linux only.
 28. Help texts readable in the user's theme (dark-lazurite, §10.1 "Readable in every theme", 2026-12-18): tap.xyui (comments on the grey
     panels dark), tap.pan~ (title and subtitle light, "See Also" on a solid light panel), tap.waveformui (white on orange), the tap.fft~
     abstraction opened (light comments on its black page). Model not yet confirmed in Max for these patchers.
+29. Load order (§10.1 "Load order of tap.ascii ...", 2026-12-20): oldbus tric.folderscan finds its presets in "presets" (no "54presets"
+    in the Max Console); a new patcher with [loadbang] -> [D:/( -> [atoi] -> [tap.itoa] gives "D:/"; [tap.ascii itoa] / [tap.ascii @mode itoa]
+    convert from the first message; a "mode atoi" message is kept.
+30. tap.xml.sax with @filename and a [loadbang] -> [process( in the parent: the file is parsed; a later "filename" message is kept.
+31. tap.filterbank~ (help): sound right from the start; tap.fft~ / tap.ifft~ help: audio on, off and on again, no silent start.
+32. The 19 helps with a dark header panel (tap.airport~ ... tap.triode~): title and subtitle can be seen on the panel.
 
 ### 10.3 Still missing for the old patchers (inventory 2026-12-02, updated 2026-12-04)
 

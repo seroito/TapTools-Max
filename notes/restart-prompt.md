@@ -9,15 +9,15 @@ Continue the TapTools-Max fork (TapTools externals for 64-bit Max 9, Windows fir
 
 <!-- STATE NOW: the only place for the current state. Rewrite it on "prepare for restart" and "save state"; history goes to
 REVIVAL.md section 10, never here. At most 12 lines. -->
-State now (2026-12-18):
-- PUSHED: d5ac154 (12 jsui controls + tap.biquad_calc.js back, with helps, media/, check_jsui.py) and a2c5daf (every help text readable in
-  every Max 9 theme: scripts/fix_help_contrast.py, about 880 texts recoloured). Their build 50274486157 was running; older package
-  50055494587 still in build/ci-package/TapTools-Max. My Max shows dark-lazurite.
-- NOT COMMITTED: patcher_design.py knows dark-lazurite and frgb (REVIVAL §10.1); JamomaCore, ag.granular take it over in their sessions.
-  Untracked TapTools-Max.code-workspace: my editor file, not ours.
-- THEN: when 50274486157 is green: CURRENT in build/local/testcases/make_test_cases.py = that run, --merge, four checks (rows T1-40..50;
-  T1-50 "help texts readable"), get_package.py RUN, then give me the steps for T1-01.
-- TO TEST BY ME: T1-01 to T1-50 with the new build (not the older 50055494587 package).
+State now (2026-12-20):
+- PUSHED: d5ac154, a2c5daf, b9dd4dc (jsui controls, readable helps, patcher_design.py). Package build/ci-package/TapTools-Max = run 50275832079.
+- COMMITTED, NOT PUSHED (I said: do not push before I say so): (1) shared checks from oldbus (check_media_refs.py, check_patcher_structure.py
+  with "text behind panel") + header panel moved behind the titles in 19 helps; (2) load order: tap.ascii/itoa/atoi/xml.sax ask patcherargs
+  at the first message, tap.filterbank~ fffb~ 24 20 1.35, tap.fft~/ifft~ refill the window at audio start; check_package.py rule
+  "load order", scripts/run_abstractions.py (11 cases, old fail), originals in scripts/known/abstraction-original/. REVIVAL §10.1, §10.2 29-32.
+- NEXT: on my word push, wait for the build, get_package.py RUN, CURRENT in the table + merge (T1-51..54 added to build/local/testcases/make_test_cases.py,
+  .ods not yet rebuilt), then I test; oldbus tric.folderscan must load from "presets".
+- TO TEST BY ME: T1-01 to T1-50 with build 50275832079.
 - OPEN: no full local run of the unit tests on ff91987 (GCC crashed twice at random; memtest86+ advised).
 <!-- /STATE NOW -->
 

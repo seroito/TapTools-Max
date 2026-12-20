@@ -12,8 +12,8 @@
 		"rect": [
 			100.0,
 			100.0,
-			660.0,
-			340.0
+			770.0,
+			480.0
 		],
 		"bglocked": 0,
 		"openinpresentation": 0,
@@ -40,12 +40,12 @@
 					"id": "obj-20",
 					"maxclass": "comment",
 					"patching_rect": [
-						300.0,
+						400.0,
 						15.0,
-						330.0,
-						200.0
+						340.0,
+						330.0
 					],
-					"text": "tap.ascii (TapTools backwards compatibility)\n\nConverts between text and ASCII codes. The original external was never published as source; this abstraction does the same with Max's own atoi and itoa, as its reference page said.\n\nMode: @mode atoi (default) or @mode itoa, the argument 1 (itoa) or 0 (atoi), or a \"mode atoi\" / \"mode itoa\" message.\nRight outlet: dumpout (kept for compatibility, unused)."
+					"text": "tap.ascii (TapTools backwards compatibility)\n\nConverts between text and ASCII codes. The original external was never published as source; this abstraction does the same with Max's own atoi and itoa, as its reference page said.\n\nMode: @mode atoi (default) or @mode itoa, the argument 1 (itoa) or 0 (atoi), or a \"mode atoi\" / \"mode itoa\" message.\nRight outlet: dumpout (kept for compatibility, unused).\n\nLoad order (2026-12-20): the first message that arrives asks patcherargs for the arguments (onebang), so the mode from the argument applies to it even when a parent's loadbang sends it before this patcher's own load time. What patcherargs sends by itself at load time is not used (gate 1 stays closed), so a mode message sent before it is never overridden by the argument."
 				}
 			},
 			{
@@ -68,20 +68,20 @@
 			},
 			{
 				"box": {
-					"id": "obj-3",
+					"id": "obj-21",
 					"maxclass": "newobj",
 					"patching_rect": [
-						150.0,
-						15.0,
-						75.0,
+						20.0,
+						55.0,
+						50.0,
 						22.0
 					],
-					"text": "patcherargs",
 					"numinlets": 1,
 					"numoutlets": 2,
+					"text": "t l b",
 					"outlettype": [
 						"",
-						""
+						"bang"
 					]
 				}
 			},
@@ -91,15 +91,109 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						20.0,
-						70.0,
+						95.0,
 						85.0,
 						22.0
 					],
-					"text": "route mode",
 					"numinlets": 2,
 					"numoutlets": 2,
+					"text": "route mode",
 					"outlettype": [
 						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-22",
+					"maxclass": "newobj",
+					"patching_rect": [
+						130.0,
+						95.0,
+						70.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 2,
+					"text": "onebang 1",
+					"outlettype": [
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-23",
+					"maxclass": "newobj",
+					"patching_rect": [
+						130.0,
+						130.0,
+						70.0,
+						22.0
+					],
+					"numinlets": 1,
+					"numoutlets": 3,
+					"text": "t b b b",
+					"outlettype": [
+						"bang",
+						"bang",
+						"bang"
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-25",
+					"maxclass": "message",
+					"patching_rect": [
+						130.0,
+						165.0,
+						30.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 1,
+					"text": "0",
+					"outlettype": [
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-3",
+					"maxclass": "newobj",
+					"patching_rect": [
+						180.0,
+						165.0,
+						75.0,
+						22.0
+					],
+					"numinlets": 1,
+					"numoutlets": 2,
+					"text": "patcherargs",
+					"outlettype": [
+						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-24",
+					"maxclass": "message",
+					"patching_rect": [
+						290.0,
+						165.0,
+						30.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 1,
+					"text": "1",
+					"outlettype": [
 						""
 					]
 				}
@@ -109,16 +203,34 @@
 					"id": "obj-5",
 					"maxclass": "newobj",
 					"patching_rect": [
-						190.0,
-						70.0,
+						230.0,
+						200.0,
 						85.0,
 						22.0
 					],
-					"text": "route mode",
 					"numinlets": 2,
 					"numoutlets": 2,
+					"text": "route mode",
 					"outlettype": [
 						"",
+						""
+					]
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "newobj",
+					"patching_rect": [
+						130.0,
+						235.0,
+						45.0,
+						22.0
+					],
+					"numinlets": 2,
+					"numoutlets": 1,
+					"text": "gate 1",
+					"outlettype": [
 						""
 					]
 				}
@@ -128,14 +240,14 @@
 					"id": "obj-4",
 					"maxclass": "newobj",
 					"patching_rect": [
-						120.0,
-						110.0,
+						130.0,
+						270.0,
 						150.0,
 						22.0
 					],
-					"text": "route 0 1 atoi itoa",
 					"numinlets": 2,
 					"numoutlets": 5,
+					"text": "route 0 1 atoi itoa",
 					"outlettype": [
 						"",
 						"",
@@ -150,14 +262,14 @@
 					"id": "obj-8",
 					"maxclass": "message",
 					"patching_rect": [
-						120.0,
-						150.0,
+						130.0,
+						305.0,
 						30.0,
 						22.0
 					],
-					"text": "1",
 					"numinlets": 2,
 					"numoutlets": 1,
+					"text": "1",
 					"outlettype": [
 						""
 					]
@@ -168,14 +280,14 @@
 					"id": "obj-9",
 					"maxclass": "message",
 					"patching_rect": [
-						160.0,
-						150.0,
+						170.0,
+						305.0,
 						30.0,
 						22.0
 					],
-					"text": "2",
 					"numinlets": 2,
 					"numoutlets": 1,
+					"text": "2",
 					"outlettype": [
 						""
 					]
@@ -187,13 +299,13 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						20.0,
-						190.0,
+						340.0,
 						60.0,
 						22.0
 					],
-					"text": "gate 2 1",
 					"numinlets": 2,
 					"numoutlets": 2,
+					"text": "gate 2 1",
 					"outlettype": [
 						"",
 						""
@@ -206,13 +318,13 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						20.0,
-						230.0,
+						375.0,
 						40.0,
 						22.0
 					],
-					"text": "atoi",
 					"numinlets": 3,
 					"numoutlets": 1,
+					"text": "atoi",
 					"outlettype": [
 						"list"
 					]
@@ -224,13 +336,13 @@
 					"maxclass": "newobj",
 					"patching_rect": [
 						90.0,
-						230.0,
+						375.0,
 						40.0,
 						22.0
 					],
-					"text": "itoa",
 					"numinlets": 3,
 					"numoutlets": 1,
+					"text": "itoa",
 					"outlettype": [
 						""
 					]
@@ -242,7 +354,7 @@
 					"maxclass": "outlet",
 					"patching_rect": [
 						20.0,
-						280.0,
+						420.0,
 						30.0,
 						30.0
 					],
@@ -257,7 +369,7 @@
 					"maxclass": "outlet",
 					"patching_rect": [
 						150.0,
-						280.0,
+						420.0,
 						30.0,
 						30.0
 					],
@@ -275,7 +387,151 @@
 						0
 					],
 					"destination": [
+						"obj-21",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						0
+					],
+					"destination": [
 						"obj-2",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-21",
+						1
+					],
+					"destination": [
+						"obj-22",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-22",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-23",
+						2
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-24",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-23",
+						1
+					],
+					"destination": [
+						"obj-3",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-23",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-25",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-3",
+						0
+					],
+					"destination": [
+						"obj-26",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-3",
+						1
+					],
+					"destination": [
+						"obj-5",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-5",
+						0
+					],
+					"destination": [
+						"obj-26",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-4",
 						0
 					]
 				}
@@ -301,42 +557,6 @@
 					"destination": [
 						"obj-7",
 						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-3",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-3",
-						1
-					],
-					"destination": [
-						"obj-5",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-5",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
 					]
 				}
 			},
