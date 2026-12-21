@@ -14,7 +14,8 @@ Made in a new temporary folder. Checks before copying: sha256 of the download ag
 scripts/run_checks.py PACKAGE; after copying: every file again. The current package is only moved away when the new
 one has passed everything. In the package copies of help/ and patchers/ only (the sources stay as upstream has them):
 windows that would open partly off a Windows screen are moved, Mac-only fonts get their Windows counterpart
-(check_windows.py --fix, check_fonts.py --fix; the same rules as in the user's Jamoma057 package).
+(check_windows.py --fix, check_fonts.py --fix; the same rules as in the user's Jamoma057 package). The reference pages
+get a date after the externals: a Min external of an older build rewrites a page older than itself when Max loads it.
 Windows only. Needs gh (logged in) and the commit of the build in the local repository.
 """
 import argparse
@@ -107,6 +108,26 @@ def place(new, base, status):
         shutil.rmtree(incoming)
 
 
+def pages_older(pkg):
+    """Reference pages older than the newest external: a Min external writes such a page anew when Max loads it
+    (the Min-API's doc_update(); fixed in our builds since 7adf24a, but the externals of older runs still do it)."""
+    ext, docs = os.path.join(pkg, 'externals'), os.path.join(pkg, 'docs')
+    if not os.path.isdir(ext) or not os.path.isdir(docs):
+        return []
+    newest = max([os.path.getmtime(os.path.join(ext, f)) for f in os.listdir(ext)] or [0.0])
+    return sorted(f for f in os.listdir(docs) if f.endswith('.maxref.xml') and os.path.getmtime(os.path.join(docs, f)) <= newest)
+
+
+def pages_after_externals(pkg):
+    """Give every reference page a date after the newest external. Windows keeps a file's date when it copies it, so
+    the pages stay newer in Max's Packages folder too (2026-12-21: 11 pages of the user's Max 9 had been overwritten)."""
+    ext = os.path.join(pkg, 'externals')
+    newest = max([os.path.getmtime(os.path.join(ext, f)) for f in os.listdir(ext)] or [0.0])
+    when = max(time.time(), newest + 60.0)
+    for f in pages_older(pkg):
+        os.utime(os.path.join(pkg, 'docs', f), (when, when))
+
+
 def get(run):
     if current_run(BASE) == str(run):
         sys.exit('run %d is the current package already, nothing done' % run)
@@ -135,6 +156,9 @@ def get(run):
             for part in ('help', 'patchers'):
                 subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'scripts', fix), '--fix', os.path.join(pkg, part)],
                                stdout=subprocess.DEVNULL)      # run_checks.py below judges the result
+        pages_after_externals(pkg)
+        if pages_older(pkg):
+            sys.exit('reference pages older than the externals: %s' % ', '.join(pages_older(pkg)[:5]))
         if subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'scripts', 'run_checks.py'), pkg]).returncode:
             sys.exit('the checks of the package found problems; the current package stays')
         count = len(os.listdir(os.path.join(pkg, 'externals')))
@@ -161,14 +185,25 @@ def self_test():
             with open(os.path.join(new, NAME, 'x'), 'w') as f:
                 f.write(str(run))
             place(new, base, 'READY: run %d, test' % run)
+        # pages older than the externals (as git archive and the artifact give them) are found, and get a later date
+        pkg = os.path.join(tmp, 'pkg')
+        for part, name, when in (('docs', 'tap.a~.maxref.xml', 1000.0), ('externals', 'tap.a~.mxe64', 2000.0)):
+            os.makedirs(os.path.join(pkg, part))
+            with open(os.path.join(pkg, part, name), 'w'):
+                pass
+            os.utime(os.path.join(pkg, part, name), (when, when))
+        dates = [pages_older(pkg)]
+        pages_after_externals(pkg)
+        dates.append(pages_older(pkg))
         seen = {}
         for name in sorted(files(base)):
             with open(os.path.join(base, name)) as f:
                 seen[name.replace(os.sep, '/')] = f.read()[:15]
     want = {NAME + '/x': '222', 'STATUS.txt': 'READY: run 222,', 'old/111/%s/x' % NAME: '111', 'old/111/STATUS.txt': 'READY: run 111,'}
     info = package_info('{"name": "@C74_PACKAGE_NAME@", "version": "@GIT_VERSION_MAJ@.@GIT_VERSION_MIN@.@GIT_VERSION_SUB@"}', 'v4.0.1-beta.3')
-    ok = got == [[], ['f'], ['g']] and seen == want and json.loads(info) == {'name': NAME, 'version': '4.0.1'}
-    print('self-test: ' + ('ok' if ok else 'FAILED %r %r %r' % (got, seen, info)))
+    ok = (got == [[], ['f'], ['g']] and seen == want and json.loads(info) == {'name': NAME, 'version': '4.0.1'}
+          and dates == [['tap.a~.maxref.xml'], []])
+    print('self-test: ' + ('ok' if ok else 'FAILED %r %r %r %r' % (got, seen, info, dates)))
     return 0 if ok else 1
 
 

@@ -1973,7 +1973,8 @@ The help patchers and reference pages are the old ones from the history; links t
   was not XML (`<pitch>` not escaped): its reference opened empty, the console said "mismatched tag". Fixed in the corrected
   header copy `scripts/min_messages.cmake`: Min writes a page only where none exists (FATAL_ERROR if Min's code changes;
   marker `TAP_MIN_DOCS_KEPT` in tap.scale_test.cpp, which fails to compile with Min's own header). check_package parses every
-  page in docs/, the abstractions' too.
+  page in docs/, the abstractions' too. The externals of older builds still do it, and Windows keeps a file's date when it
+  copies it: so `get_package.py` gives the package's pages a date after the externals (and stops if one is older).
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 

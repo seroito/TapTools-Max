@@ -254,7 +254,7 @@ here. All TapTools work for them happens in this repository.
   The CI style versions are not installed system-wide: `python3 -m venv <scratch>/venv &&
   <scratch>/venv/bin/pip install clang-format==18.1.3 clang-tidy==18.1.8`, then `clang-format -i`
   and `clang-tidy -p <scratch>/build -header-filter='.*/source/projects/.*' <file>` as in
-  `.github/workflows/style.yml`. The mock kernel has no Jitter and no path functions: keep such
+  `.github/workflows/style.yml`. clang-format 18 for `run_checks.py` lives in `build/local/venv` (same pip line there). The mock kernel has no Jitter and no path functions: keep such
   logic in a Max-free header and test that (see tap.jit.sum, tap.path). Windows-only code first
   compiles in CI.
 - **Testing:** the user tests in Max 9 on Windows first, then macOS, with the externals from the

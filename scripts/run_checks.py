@@ -13,6 +13,7 @@ start it in the background). At the start of a session also: check_injection.py 
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -73,6 +74,21 @@ def self_tests():
                     yield [name, '--self-test']
 
 
+def format_check():
+    """style.yml's clang-format check (version 18), so it runs before a push too (2026-12-21: a long #error line failed only in CI).
+    Local: build/local/venv (python3 -m venv build/local/venv && build/local/venv/bin/pip install clang-format==18.1.3)."""
+    tool = next((t for t in (os.path.join(ROOT, 'build', 'local', 'venv', 'bin', 'clang-format'), shutil.which('clang-format-18'))
+                 if t and os.path.exists(t)), None)
+    if not tool:
+        if os.environ.get('GITHUB_ACTIONS'):
+            print('skip      clang-format: style.yml runs it in CI')
+            return 0
+        print('FAIL      clang-format 18 not found: ' + format_check.__doc__.split('Local: ')[1].strip())
+        return 1
+    files = subprocess.run(['git', 'ls-files', 'source/projects/*.cpp'], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    return run([tool, '--dry-run', '--Werror'] + files)
+
+
 def unit_tests():
     """Build and run every *_test.cpp with the memory checks; also: does every one of them run?"""
     if run(['cmake', '-S', '.', '-B', BUILD, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Debug', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
@@ -99,7 +115,7 @@ def main(argv):
     if argv and not quick:
         results = [script(c + [os.path.abspath(argv[0])]) for c in PACKAGE]
     else:
-        results = [script(c) for c in list(self_tests()) + CHECKS]
+        results = [script(c) for c in list(self_tests()) + CHECKS] + [format_check()]
         if not quick:
             results.append(unit_tests())
     print('%d commands, %d failed' % (len(results), sum(map(bool, results))))
