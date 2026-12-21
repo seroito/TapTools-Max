@@ -22,6 +22,7 @@ Objects are the folders of source/projects and the abstractions in patchers/. Re
 Looked at and left: known/package.known, one line per finding as printed ("#" = comment). A line there that is no
 longer found is reported too. Pattern: LitterPower's tools/check_package.py; tap.* names: legacy-inventory.
 """
+import glob
 import json
 import os
 import re
@@ -134,6 +135,13 @@ def check_docs(top, objects):
                 found.add('reference page of %s is for %s' % (o, name))
         except ET.ParseError as e:
             found.add('reference page of %s: %s' % (o, e))
+    for page in sorted(glob.glob(os.path.join(top, 'docs', '*.maxref.xml'))):     # abstractions' pages too (Min wrote
+        if os.path.basename(page)[:-len('.maxref.xml')] in objects:                # one that was not XML, 2026-12-21)
+            continue
+        try:
+            ET.parse(page)
+        except ET.ParseError:
+            found.add('reference page is not XML: ' + os.path.basename(page))
     return found
 
 
@@ -243,6 +251,7 @@ def self_test():
                            {'box': {'maxclass': 'fpic', 'pic': 'old.pct'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.used.js'}}]}
         put('help/tap.a~.maxhelp', json.dumps({'patcher': {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'p x', 'patcher': inner}}]}}).encode())
         put('docs/tap.a~.maxref.xml', b'<c74object name="tap.b~"/>')
+        put('docs/tap.x.maxref.xml', b"<c74object name='tap.x'><digest>note <pitch> <accent></digest></c74object>")
         put('javascript/tap.used.js', b'var a = new Image("there.png"), b = new Image("defimagetoggle_off.tif");')
         put('javascript/tap.alone.js', b'var a = new Image("gone.tif"), b = new Image(\'knob.pct\');')
         put('media/there.png', b'')
@@ -250,7 +259,7 @@ def self_test():
         put('externals/tap.c~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x4c\x01' + bytes(99))
         got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'}),
                check_scripts(tmp)]
-    want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~'},
+    want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~', 'reference page is not XML: tap.x.maxref.xml'},
             {'no such object: tap.gone in tap.a~.maxhelp'} | {'no such file: %s in tap.a~.maxhelp' % f
                                                              for f in ('tap.gone.js', 'gone.pfft~.maxpat', 'gone.aiff', 'gone.bmp', 'old.pct')}
             | {'PICT: old.pct in tap.a~.maxhelp'},

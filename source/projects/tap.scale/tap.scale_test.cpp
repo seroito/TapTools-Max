@@ -41,6 +41,9 @@ SCENARIO("tap.scale wraps the root and clamps the scale") {
 #ifndef TAP_MIN_MESSAGES_GROW
 #error "built with the Min-API's own c74_min_message.h: see scripts/min_messages.cmake"
 #endif
+#ifndef TAP_MIN_DOCS_KEPT
+#error "built with the Min-API's own c74_min_doc.h, which overwrites the reference pages: see scripts/min_messages.cmake"
+#endif
 
 #ifdef __linux__ // only there does a function of the program replace the one in the mock kernel's library
 

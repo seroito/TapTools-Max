@@ -1967,6 +1967,14 @@ The help patchers and reference pages are the old ones from the history; links t
   file further back, so the panel covered the title and subtitle. The panel is now the last box (only the order of lines changed; each file
   reads back to the same content). Kept: an empty comment under a panel in tap.xy-dragdialsui (`scripts/known/patcher_structure.known`).
 
+- **Min-API overwrote the reference pages (found 2026-12-21):** when Max loads a class, Min's `doc_update()` writes
+  `docs/NAME.maxref.xml` anew if the page is older than the external, as after copying a package. In the user's Max 9, 11 pages
+  were replaced (tap.303~, 808.kick~, 808.seq~, adsr~, colorspace, comb~, delay, harmony~, pan~, tapecho~, verb~); tap.303~'s
+  was not XML (`<pitch>` not escaped): its reference opened empty, the console said "mismatched tag". Fixed in the corrected
+  header copy `scripts/min_messages.cmake`: Min writes a page only where none exists (FATAL_ERROR if Min's code changes;
+  marker `TAP_MIN_DOCS_KEPT` in tap.scale_test.cpp, which fails to compile with Min's own header). check_package parses every
+  page in docs/, the abstractions' too.
+
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
 Package = this repository folder (`help`, `docs`, `patchers`, `init`, `java-classes`, ...) plus the
