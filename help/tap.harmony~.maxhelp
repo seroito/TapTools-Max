@@ -764,13 +764,13 @@
           "patching_rect": [
             30.0,
             700.0,
-            190.0,
+            285.0,
             21.0
           ],
           "outlettype": [
             "signal"
           ],
-          "text": "tap.harmony~ @interval1 7 @level1 1"
+          "text": "tap.harmony~ @interval1 7 @level1 1 @fftsize 2048"
         }
       },
       {
