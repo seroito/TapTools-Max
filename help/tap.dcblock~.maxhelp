@@ -32,19 +32,6 @@
 , 			{
 				"box" : 				{
 					"args" : [  ],
-					"id" : "obj-22",
-					"maxclass" : "bpatcher",
-					"name" : "tap.help.dac~.maxpat",
-					"numinlets" : 2,
-					"numoutlets" : 2,
-					"outlettype" : [ "signal", "signal" ],
-					"patching_rect" : [ 18.0, 385.0, 150.0, 86.0 ]
-				}
-
-			}
-, 			{
-				"box" : 				{
-					"args" : [  ],
 					"id" : "obj-69",
 					"maxclass" : "bpatcher",
 					"name" : "tap.badge.maxpat",
@@ -384,24 +371,6 @@
 					"hidden" : 0,
 					"midpoints" : [  ],
 					"source" : [ "obj-2", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
-					"destination" : [ "obj-14", 1 ],
-					"hidden" : 1,
-					"midpoints" : [  ],
-					"source" : [ "obj-22", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
-					"destination" : [ "obj-14", 0 ],
-					"hidden" : 1,
-					"midpoints" : [  ],
-					"source" : [ "obj-22", 0 ]
 				}
 
 			}

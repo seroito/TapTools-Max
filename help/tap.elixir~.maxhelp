@@ -32,19 +32,6 @@
 , 			{
 				"box" : 				{
 					"args" : [  ],
-					"id" : "obj-23",
-					"maxclass" : "bpatcher",
-					"name" : "tap.help.dac~.maxpat",
-					"numinlets" : 2,
-					"numoutlets" : 2,
-					"outlettype" : [ "signal", "signal" ],
-					"patching_rect" : [ 235.0, 450.0, 150.0, 86.0 ]
-				}
-
-			}
-, 			{
-				"box" : 				{
-					"args" : [  ],
 					"id" : "obj-69",
 					"maxclass" : "bpatcher",
 					"name" : "tap.badge.maxpat",
@@ -495,33 +482,6 @@
 			}
 , 			{
 				"patchline" : 				{
-					"destination" : [ "obj-23", 0 ],
-					"hidden" : 0,
-					"midpoints" : [ 99.5, 433.5, 244.5, 433.5 ],
-					"source" : [ "obj-19", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
-					"destination" : [ "obj-22", 1 ],
-					"hidden" : 1,
-					"midpoints" : [  ],
-					"source" : [ "obj-23", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
-					"destination" : [ "obj-22", 0 ],
-					"hidden" : 1,
-					"midpoints" : [  ],
-					"source" : [ "obj-23", 0 ]
-				}
-
-			}
-, 			{
-				"patchline" : 				{
 					"destination" : [ "obj-19", 0 ],
 					"hidden" : 0,
 					"midpoints" : [ 333.5, 195.0, 72.0, 195.0, 72.0, 334.0, 99.5, 334.0 ],
@@ -553,6 +513,20 @@
 					"hidden" : 0,
 					"midpoints" : [ 31.5, 195.0, 69.0, 195.0, 69.0, 337.0, 99.5, 337.0 ],
 					"source" : [ "obj-9", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-22", 1 ],
+					"source" : [ "obj-19", 0 ]
+				}
+
+			}
+, 			{
+				"patchline" : 				{
+					"destination" : [ "obj-22", 0 ],
+					"source" : [ "obj-19", 0 ]
 				}
 
 			}
