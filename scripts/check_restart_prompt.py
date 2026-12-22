@@ -2,6 +2,7 @@
 """Check notes/restart-prompt.md, the prompt that starts the next session after a reboot.
 
 Usage:  check_restart_prompt.py [FILE]
+        check_restart_prompt.py --staged     the version git would commit (CI checks the committed file, not the local one)
         check_restart_prompt.py --self-test
 
 FILE defaults to notes/restart-prompt.md of this repository. Taken over from LitterPower (there from the
@@ -118,6 +119,17 @@ def self_test():
 def main(argv):
     if argv == ['--self-test']:
         return self_test()
+    if argv == ['--staged']:
+        import subprocess
+        r = subprocess.run(['git', '-C', REPO, 'show', ':notes/restart-prompt.md'], capture_output=True, text=True, encoding='utf-8')
+        if r.returncode:
+            print(r.stderr.strip())
+            return 2
+        problems = check(r.stdout)
+        for p in problems:
+            print(f'notes/restart-prompt.md (staged): {p}')
+        print(f'{len(problems)} problems')
+        return 1 if problems else 0
     if len(argv) > 1 or any(a.startswith('-') for a in argv):
         print(__doc__)
         return 2
