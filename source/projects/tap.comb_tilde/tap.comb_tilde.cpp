@@ -20,6 +20,15 @@
 using namespace c74::min;
 
 class comb : public object<comb>, public vector_operator<> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_delay_ms{50.0};
+    double m_fb_coef{0.9};
+    double m_decay{0.0};
+    double m_clip{0.0};
+    double m_lp_hz{20000.0};
+
   public:
     MIN_DESCRIPTION{"An IIR comb filter with a lowpass filter in the feedback loop. Delay time, "
                     "feedback (or decay time), feedback lowpass cutoff, and autoclipping are all "
@@ -145,12 +154,7 @@ class comb : public object<comb>, public vector_operator<> {
     std::vector<double> m_buffer;
     long                m_write{0};
 
-    double m_delay_ms{50.0};
     long   m_delay_samples{1};
-    double m_fb_coef{0.9};
-    double m_decay{0.0};
-    double m_clip{0.0};
-    double m_lp_hz{20000.0};
     double m_lp_coef{0.1};
     double m_lp_feedback{0.0};
 
@@ -168,12 +172,16 @@ class comb : public object<comb>, public vector_operator<> {
         return 0.0;
     }
 
+    // Feedback coefficient -> decay time in SECONDS, the unit decay_to_feedback() reads. ttblue's tt_audio_base (and
+    // JamomaCore's TTAudioObject) multiplied by the delay in ms here: "feedback 0.9" then a delay change made the
+    // coefficient 0.9999 (a decay of 55 minutes instead of 1.6 s). Found 2026-12-22.
     static double feedback_to_decay(double fb, double delay_ms) {
+        const double delay_s = delay_ms * 0.001;
         if (fb > 0.0) {
-            return (-60.0 / (20.0 * std::log10(fb))) * delay_ms;
+            return (-60.0 / (20.0 * std::log10(fb))) * delay_s;
         }
         if (fb < 0.0) {
-            return (-60.0 / (20.0 * std::log10(std::abs(fb)))) * (-delay_ms);
+            return (-60.0 / (20.0 * std::log10(std::abs(fb)))) * (-delay_s);
         }
         return 0.0;
     }

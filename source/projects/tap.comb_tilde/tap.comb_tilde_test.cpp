@@ -140,6 +140,35 @@ SCENARIO("tap.comb~ clears its delay line on demand") {
     }
 }
 
+SCENARIO("tap.comb~ keeps the decay time of a set feedback when the delay changes") {
+    ext_main(nullptr);
+
+    GIVEN("a new tap.comb~") {
+        test_wrapper<comb> an_instance;
+        comb&              my_object = an_instance;
+
+        WHEN("the delay changes before any feedback or decay is sent") {
+            my_object.delay = 10.0;
+            my_object.dspsetup();
+            THEN("the feedback stays the default 0.9") {
+                const std::vector<double> out = run(my_object, impulse(2048));
+                const long                tap = static_cast<long>(10.0 * k_mock_sr * 0.001);
+                REQUIRE(std::abs(out[tap] - 0.9 * k_lp_coef) < 1e-12);
+            }
+        }
+        WHEN("feedback 0.9 is sent at 50 ms, then the delay becomes 10 ms") {
+            my_object.feedback = 0.9;
+            my_object.delay    = 10.0;
+            my_object.dspsetup();
+            THEN("the coefficient keeps the decay time: 0.9 ^ (10 / 50), not 0.9999 (ms read as seconds)") {
+                const std::vector<double> out = run(my_object, impulse(2048));
+                const long                tap = static_cast<long>(10.0 * k_mock_sr * 0.001);
+                REQUIRE(std::abs(out[tap] - std::pow(0.9, 10.0 / 50.0) * k_lp_coef) < 1e-9);
+            }
+        }
+    }
+}
+
 SCENARIO("tap.comb~ couples delay and decay without blowing up") {
     ext_main(nullptr);
 
