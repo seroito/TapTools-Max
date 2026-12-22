@@ -2,11 +2,10 @@
 # The two wrappers around tap.ascii never had a page of their own; their help shows tap.ascii's.
 no reference page: tap.atoi
 no reference page: tap.itoa
-# The mock Max of the unit tests has no buffers, files or Jitter; tap.convolve~, tap.harmony~: tested in the kernel
+# The mock Max of the unit tests has no buffers, files or Jitter; tap.harmony~: tested in the kernel (tap.convolve~ has stand-ins for buffer~ in its own test since 2026-12-22)
 no unit test: tap.buffer.peak~
 no unit test: tap.buffer.record~
 no unit test: tap.buffer.snap~
-no unit test: tap.convolve~
 no unit test: tap.filecontainer
 no unit test: tap.folder
 no unit test: tap.harmony~

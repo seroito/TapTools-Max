@@ -48,6 +48,21 @@ using tap::tools::conv_engine;
 // reading the IR from a buffer~, dry/wet, predelay, output gain, energy normalisation, bypass/mute.
 // ------------------------------------------------------------------------------------------------
 class convolve : public object<convolve>, public vector_operator<> {
+  private:
+    // Declared before the attributes: their setters run while the object is being built, and C++ builds the members
+    // in this order. "normalize" set m_rebuild while that queue did not exist yet, and every new tap.convolve~ crashed
+    // Max 9 in qelem_set (user's test 2026-12-22, two crash dumps).
+    double m_gain_lin{1.0};
+    int    m_blocksize_pending{512};
+    int    m_maxsize_pending{131072};
+
+    // Deferred (main-thread) IR (re)build from the bound buffer~.
+    queue<> m_rebuild{this,
+                      MIN_FUNCTION{
+                          rebuild_ir();
+                          return {};
+                      }};
+
   public:
     MIN_DESCRIPTION{"True-stereo partitioned convolution: convolve a stereo signal with an impulse "
                     "response stored in a buffer~ (a convolution reverb / IR processor). Self-contained "
@@ -226,13 +241,6 @@ class convolve : public object<convolve>, public vector_operator<> {
         return p;
     }
 
-    // Deferred (main-thread) IR (re)build from the bound buffer~.
-    queue<> m_rebuild{this,
-                      MIN_FUNCTION{
-                          rebuild_ir();
-                          return {};
-                      }};
-
     void rebuild_ir() {
         if (!m_engine.configured()) {
             return;
@@ -301,9 +309,6 @@ class convolve : public object<convolve>, public vector_operator<> {
     conv_engine m_engine;
 
     double m_sr{48000.0};
-    double m_gain_lin{1.0};
-    int    m_blocksize_pending{512};
-    int    m_maxsize_pending{131072};
 
     std::array<std::vector<double>, 2> m_pd_ring; // wet-path predelay lines
     int                                m_pd_len{0};
