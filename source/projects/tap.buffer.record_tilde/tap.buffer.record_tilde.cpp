@@ -54,6 +54,13 @@ class buffer_record : public object<buffer_record>, public vector_operator<> {
                          return {};
                      }};
 
+    // The commercial TapTools 2.x reported its licence state; the package is BSD 3-Clause now (help menu: getlicense).
+    message<> getlicense{this, "getlicense", "Report the licence at the dumpout outlet.",
+                         MIN_FUNCTION{
+                             m_dump.send("license", "BSD-3-Clause");
+                             return {};
+                         }};
+
     message<> dspsetup{this, "dspsetup", "Clear the fade memory when the DSP chain starts.",
                        MIN_FUNCTION{
                            m_increment_steps.fill(0.0);

@@ -1967,6 +1967,20 @@ The help patchers and reference pages are the old ones from the history; links t
   file further back, so the panel covered the title and subtitle. The panel is now the last box (only the order of lines changed; each file
   reads back to the same content). Kept: an empty comment under a panel in tap.xy-dragdialsui (`scripts/known/patcher_structure.known`).
 
+- **One look for all helps (started 2026-12-21, user's design; model tap.comb~):** five header families today (59 comb~-style
+  with Max's `autohelp`, 19 dark gradient, 32 plain upstream text, 15 with the 2.x "Tap.Tools blue" picture, some with tabs).
+  Tool `scripts/help_style.py` (check; `--write [--out DIR]`; `--self-test`), with JamomaCore's `help_design.py` and `route_cords.py`.
+  User's choices: green header with black title, the reference link right under the title, the logo on the panel at the right,
+  `live.gain~` (-12 dB) on every audio out, See Also below the dac, Arial 13, licence line Arial 12 at the bottom (BSD 3-Clause;
+  kernel, DspTap, Min-API MIT; tap.colorspace keeps its credits to Santos and Dubois as a comment).
+  Prototype 1 in Max (2026-12-21): Max's `autohelp` (`resources/extensions/max/autohelp.mxe64`) lays out every box named
+  `autohelp_*` again in its own 2010 style (495 px panel, link top right, See Also over other boxes): so it is removed, and
+  the help does its jobs itself: the link sends `; max openref NAME`, the See Also menu `[prepend help] -> [pcontrol]` (Max's
+  own ObjectHelpLauncher), all helpers and their cords hidden. Also found: a window rect includes Max 9's toolbars (~90 x 70 px);
+  the 2.x helps' 7.9 pt message boxes are no measure of the text size (the comments are); dropping the authors' cord bends tangled
+  tap.filterbank~ (they stay now, only cords through a box and our own are routed); a box lying on the box that feeds it goes
+  below it, not beside it (tap.303~'s scope~); tap.colorspace's description box and page both hold the credits, the header
+  takes the source's MIN_DESCRIPTION. Prototype 2 of 6 helps in build/local/help-prototype/, to be looked at in Max.
 - **Min-API overwrote the reference pages (found 2026-12-21):** when Max loads a class, Min's `doc_update()` writes
   `docs/NAME.maxref.xml` anew if the page is older than the external, as after copying a package. In the user's Max 9, 11 pages
   were replaced (tap.303~, 808.kick~, 808.seq~, adsr~, colorspace, comb~, delay, harmony~, pan~, tapecho~, verb~); tap.303~'s
@@ -1975,6 +1989,20 @@ The help patchers and reference pages are the old ones from the history; links t
   marker `TAP_MIN_DOCS_KEPT` in tap.scale_test.cpp, which fails to compile with Min's own header). check_package parses every
   page in docs/, the abstractions' too. The externals of older builds still do it, and Windows keeps a file's date when it
   copies it: so `get_package.py` gives the package's pages a date after the externals (and stops if one is older).
+
+- **Found in the user's test of prototype 2 (2026-12-21/22):**
+  `max openref` does not exist ("max: doesn't understand openref"); real patchers (Max's jit.gl.tf help, IRCAM SuperVP) open a page
+  with `; max showdoc NAME.maxref.xml`: help_style.py uses it, its self-test fails on openref. The user's own layout of three helps
+  (colorspace, 303~, tapecho~; copies in build/local/help-user/, compare.py box by box against the prototype) is the model for the
+  style: compact rows, Max's box heights, comments beside their controls, cords laid by Max's "Route Patch Cords".
+  tap.comb~'s demo sent its audio through `s`/`r` (messages only; 0 of Max's 3139 patchers feed a signal into `s`): silent since the
+  original help; now `send~`/`receive~`. tap.verb~ (upstream's port 4a186bb) had lost the original's third (dumpout) outlet and renamed
+  `use_early_reflections` to `er`: outlet back, the old name is a hidden attribute that reads/writes `er`, `getlicense` answers
+  `license BSD-3-Clause`. And Min never stores a dumpout outlet in the obex, so Max's get-queries (`getdelay`, tap.colorspace's
+  `getmode`, tap.route's `getsearchstring`) answered nothing in every Min object: `scripts/min_messages.cmake` corrects
+  c74_min_impl.h (the last outlet named "dumpout" is stored, OBJ_FLAG_REF; Jitter objects never reach create_outlets()); test and
+  marker TAP_MIN_DUMPOUT in tap.verb_tilde_test.cpp, fails with Min's own header. tap.harmony~: its kernel makes the fifth (measured,
+  build/local/help-user/harm.cpp), but the user hears no useful harmony with saw or voice: open.
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 

@@ -44,6 +44,10 @@
 				Toggle on and off whether or not the object is currently recording.
 			</description>
 		</method>
+		<method name="getlicense">
+			<arglist/>
+			<description>Send <m>license BSD-3-Clause</m> out of the dumpout outlet. (The commercial TapTools 2.x reported its licence state here.)</description>
+		</method>
 	</methodlist>
 	
 	

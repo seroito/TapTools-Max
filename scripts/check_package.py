@@ -96,6 +96,27 @@ def check_patchers(top, have):
     return found
 
 
+def check_signal_sends(top):
+    """A signal cord into s/send carries nothing: they pass messages only, audio needs send~/receive~ (tap.comb~'s demo was
+    silent this way since the original help, 2026-12-22; 0 of Max 9's own 3139 patchers feed a signal into s)."""
+    found = set()
+    for path in patchers(top):
+        with open(path, encoding='utf-8') as f:
+            stack = [json.load(f)['patcher']]
+        while stack:
+            p = stack.pop()
+            ids = {b['box'].get('id'): b['box'] for b in p.get('boxes', [])}
+            stack += [b['patcher'] for b in ids.values() if isinstance(b.get('patcher'), dict)]
+            for line in p.get('lines', []):
+                cord = line['patchline']
+                src, dst = ids.get(cord['source'][0]), ids.get(cord['destination'][0])
+                types = (src or {}).get('outlettype') or []
+                if dst and cord['source'][1] < len(types) and types[cord['source'][1]] == 'signal' \
+                        and re.match(r'(s|send) \S', str(dst.get('text', ''))):
+                    found.add('signal into %s (needs send~) in %s' % (dst['text'], os.path.basename(path)))
+    return found
+
+
 def check_scripts(top):
     """The scripts in javascript/: their pictures, PICT names, and a help that shows each one."""
     found, used = set(), set()
@@ -171,7 +192,7 @@ def main(argv):
     externals = {d.replace('_tilde', '~') for d in os.listdir(projects) if os.path.isdir(os.path.join(projects, d))}
     abstractions = {f[:-7] for f in os.listdir(os.path.join(top, 'patchers')) if f.endswith('.maxpat')}
     have, mapped = tap_inventory.package_names(ROOT)
-    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped)) | check_scripts(top) | check_load_order(top)
+    found = check_docs(top, externals | abstractions) | check_patchers(top, have | set(mapped)) | check_scripts(top) | check_load_order(top) | check_signal_sends(top)
     if argv:
         found |= check_externals(top, externals)
     else:
@@ -251,12 +272,19 @@ def self_test():
                            {'box': {'maxclass': 'fpic', 'pic': 'old.pct'}}, {'box': {'maxclass': 'jsui', 'filename': 'tap.used.js'}}]}
         put('help/tap.a~.maxhelp', json.dumps({'patcher': {'boxes': [{'box': {'maxclass': 'newobj', 'text': 'p x', 'patcher': inner}}]}}).encode())
         put('docs/tap.a~.maxref.xml', b'<c74object name="tap.b~"/>')
+        put('help/sig.maxhelp', json.dumps({'patcher': {'boxes': [
+            {'box': {'id': 'n', 'maxclass': 'newobj', 'text': 'noise~', 'outlettype': ['signal']}},
+            {'box': {'id': 's', 'maxclass': 'newobj', 'text': 's source'}},
+            {'box': {'id': 't', 'maxclass': 'newobj', 'text': 'send~ source'}}],
+            'lines': [{'patchline': {'source': ['n', 0], 'destination': ['s', 0]}},
+                      {'patchline': {'source': ['n', 0], 'destination': ['t', 0]}}]}}).encode())
         put('docs/tap.x.maxref.xml', b"<c74object name='tap.x'><digest>note <pitch> <accent></digest></c74object>")
         put('javascript/tap.used.js', b'var a = new Image("there.png"), b = new Image("defimagetoggle_off.tif");')
         put('javascript/tap.alone.js', b'var a = new Image("gone.tif"), b = new Image(\'knob.pct\');')
         put('media/there.png', b'')
         put('externals/tap.a~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x64\x86' + bytes(99))
         put('externals/tap.c~.mxe64', b'MZ' + bytes(58) + struct.pack('<I', 64) + b'PE\0\0\x4c\x01' + bytes(99))
+        signal_sends = check_signal_sends(tmp)
         got = [check_docs(tmp, {'tap.a~', 'tap.c~'}), check_patchers(tmp, {'tap.a~'}), check_externals(tmp, {'tap.a~', 'tap.c~', 'tap.d~'}),
                check_scripts(tmp)]
     want = [{'reference page of tap.a~ is for tap.b~', 'no help: tap.c~', 'no reference page: tap.c~', 'reference page is not XML: tap.x.maxref.xml'},
@@ -278,6 +306,8 @@ def self_test():
           'lines': [{'patchline': {'source': ['i', 0], 'destination': ['l', 0]}}, {'patchline': {'source': ['l', 0], 'destination': ['d', 0]}}]}
     got.append(load_order(lb, 'lb'))         # tap.loadbang: its inlet fires the loadbang again
     want.append(set())
+    got.append(signal_sends)
+    want.append({'signal into s source (needs send~) in sig.maxhelp'})
     print('self-test: ' + ('ok' if got == want else 'FAILED %r' % got))
     return 0 if got == want else 1
 

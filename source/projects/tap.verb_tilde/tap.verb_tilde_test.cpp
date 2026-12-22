@@ -154,3 +154,79 @@ SCENARIO("tap.verb~ is deterministic per seed — a seed is a serial number") {
         }
     }
 }
+
+// ---- The original's third outlet, its old attribute name and getlicense (help tap.verb~, 2026-12-22) ----
+
+#ifndef TAP_MIN_DUMPOUT
+#error                                                                                                                 \
+    "built with the Min-API's own c74_min_impl.h (the dumpout outlet is never stored): see scripts/min_messages.cmake"
+#endif
+
+#ifdef __linux__ // only there does a function of the program replace the one in the mock kernel's library
+namespace {
+    std::vector<std::pair<c74::max::t_symbol*, c74::max::t_object*>> s_stored;
+} // namespace
+
+namespace c74::max {
+    extern "C" t_max_err object_obex_storeflags(void* /*x*/, t_symbol* key, t_object* val, long /*flags*/) {
+        s_stored.emplace_back(key, val);
+        return 0;
+    }
+} // namespace c74::max
+
+SCENARIO("tap.verb~ stores its dumpout outlet, so Max answers get-queries there") {
+    // Min's own c74_min_impl.h never stores one: "getdelay" in the help answered nothing.
+    ext_main(nullptr);
+    s_stored.clear();
+    test_wrapper<verb> an_instance;
+    size_t             dumpouts = 0;
+    for (auto& [key, val] : s_stored) {
+        if (key == c74::max::gensym("dumpout")) {
+            ++dumpouts;
+            REQUIRE(val != nullptr);
+        }
+    }
+    REQUIRE(dumpouts == 1);
+}
+#endif
+
+SCENARIO("tap.verb~ has the original's three outlets") {
+    ext_main(nullptr);
+    test_wrapper<verb> an_instance;
+    verb&              my_object = an_instance;
+    REQUIRE(my_object.outlets().size() == 3); // left, right, dumpout (the help wires all three)
+    REQUIRE(my_object.outlets()[2]->description().find("dumpout") != std::string::npos);
+}
+
+SCENARIO("tap.verb~ still takes the original's name use_early_reflections") {
+    ext_main(nullptr);
+    test_wrapper<verb> an_instance;
+    verb&              my_object = an_instance;
+    REQUIRE(static_cast<bool>(my_object.er) == true);
+
+    my_object.use_early_reflections = false; // the help's toggle, old patchers' @use_early_reflections 0
+    REQUIRE(static_cast<bool>(my_object.er) == false);
+
+    my_object.er                    = true;
+    my_object.use_early_reflections = true;
+    REQUIRE(static_cast<bool>(my_object.er) == true);
+
+    // and switching it changes the sound: without the reflections the impulse response differs
+    my_object.use_early_reflections = false;
+    const auto without              = run_impulse(my_object, 4000);
+    my_object.clear();
+    my_object.use_early_reflections = true;
+    const auto with                 = run_impulse(my_object, 4000);
+    REQUIRE(without != with);
+}
+
+SCENARIO("tap.verb~ answers getlicense at the dumpout") {
+    ext_main(nullptr);
+    test_wrapper<verb> an_instance;
+    verb&              my_object = an_instance;
+    my_object.getlicense();
+    auto& out = *c74::max::object_getoutput(my_object.maxobj(), 2);
+    REQUIRE(out.size() == 1);
+    REQUIRE(static_cast<symbol>(out.back()[0]) == symbol("license"));
+    REQUIRE(static_cast<symbol>(out.back()[1]) == symbol("BSD-3-Clause"));
+}

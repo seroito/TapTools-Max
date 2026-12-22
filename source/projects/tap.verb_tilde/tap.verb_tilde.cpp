@@ -331,6 +331,8 @@ class verb : public object<verb>, public sample_operator<2, 2> {
     inlet<>  m_in_r{this, "(signal) right input"};
     outlet<> m_out_l{this, "(signal) left output", "signal"};
     outlet<> m_out_r{this, "(signal) right output", "signal"};
+    // the original's third outlet: answers to get-queries (help: getdelay ...) and getlicense
+    outlet<> m_dump{this, "(anything) dumpout"};
 
     attribute<number> mix{this, "mix", 100.0, setter{MIN_FUNCTION{
                               m_mix = MIN_CLAMP(static_cast<double>(args[0]), 0.0, 100.0) * 0.01;
@@ -438,6 +440,25 @@ class verb : public object<verb>, public sample_operator<2, 2> {
 
     attribute<bool> bypass{this, "bypass", false, description{"Pass the input through unprocessed."}};
     attribute<bool> mute{this, "mute", false, description{"Silence the output."}};
+
+    // The original's name for er (TapTools 1-3, help and old patchers): reads and writes er, hidden from the inspector.
+    attribute<bool> use_early_reflections{this,
+                                          "use_early_reflections",
+                                          true,
+                                          setter{MIN_FUNCTION{
+                                              er = static_cast<bool>(args[0]);
+                                              return {er.get()};
+                                          }},
+                                          getter{[this]() -> atoms { return {er.get()}; }},
+                                          description{"Old name of er: include the early-reflection stage."},
+                                          visibility::hide};
+
+    // The commercial TapTools 2.x reported its licence state; the package is BSD 3-Clause now (help menu: getlicense).
+    message<> getlicense{this, "getlicense", "Report the licence at the dumpout outlet.",
+                         MIN_FUNCTION{
+                             m_dump.send("license", "BSD-3-Clause");
+                             return {};
+                         }};
 
     message<> clear{this, "clear", "Clear the reverb's internal state.",
                     MIN_FUNCTION{

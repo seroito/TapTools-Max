@@ -50,6 +50,10 @@
 		<outlet id="1" type="signal">
 			<digest>Right audio output.</digest>
 		</outlet>
+		<outlet id="2" type="anything">
+			<digest>dumpout</digest>
+			<description>Answers to get-queries (getdelay, getdecay, ...) and to getlicense, as in the original tap.verb~.</description>
+		</outlet>
 	</outletlist>
 
 
@@ -58,6 +62,10 @@
 		<method name="clear">
 			<arglist/>
 			<description>Clear the reverb's internal state (buffers, filters, and the limiter).</description>
+		</method>
+		<method name="getlicense">
+			<arglist/>
+			<description>Send <m>license BSD-3-Clause</m> out of the dumpout outlet. (The commercial TapTools 2.x reported its licence state here.)</description>
 		</method>
 	</methodlist>
 
@@ -96,6 +104,9 @@
 		</attribute>
 		<attribute name="er" get="1" set="1" type="int" size="1">
 			<description>Include the 18-tap early-reflection stage [default: 1 (on)].</description>
+		</attribute>
+		<attribute name="use_early_reflections" get="1" set="1" type="int" size="1">
+			<description>The original's name for <at>er</at> (TapTools 1-3, old patchers): reads and writes the same setting.</description>
 		</attribute>
 		<attribute name="seed" get="1" set="1" type="int" size="1">
 			<description>Seed for the deviated comb-delay/decay tuning (1 or higher; default 1).

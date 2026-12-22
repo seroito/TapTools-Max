@@ -90,8 +90,8 @@
 					"maxclass" : "newobj",
 					"numinlets" : 1,
 					"numoutlets" : 0,
-					"patching_rect" : [ 341.0, 581.0, 67.0, 19.0 ],
-					"text" : "s tap_comb"
+					"patching_rect" : [ 341.0, 581.0, 104.0, 19.0 ],
+					"text" : "send~ tap_comb"
 				}
 
 			}
@@ -103,8 +103,8 @@
 					"maxclass" : "newobj",
 					"numinlets" : 1,
 					"numoutlets" : 0,
-					"patching_rect" : [ 155.0, 581.0, 44.0, 19.0 ],
-					"text" : "s comb"
+					"patching_rect" : [ 155.0, 581.0, 78.0, 19.0 ],
+					"text" : "send~ comb"
 				}
 
 			}
@@ -114,11 +114,11 @@
 					"fontsize" : 10.0,
 					"id" : "obj-3",
 					"maxclass" : "newobj",
-					"numinlets" : 0,
+					"numinlets" : 1,
 					"numoutlets" : 1,
-					"outlettype" : [ "" ],
-					"patching_rect" : [ 341.0, 528.0, 58.0, 19.0 ],
-					"text" : "r source"
+					"outlettype" : [ "signal" ],
+					"patching_rect" : [ 341.0, 528.0, 111.0, 19.0 ],
+					"text" : "receive~ source"
 				}
 
 			}
@@ -128,11 +128,11 @@
 					"fontsize" : 10.0,
 					"id" : "obj-4",
 					"maxclass" : "newobj",
-					"numinlets" : 0,
+					"numinlets" : 1,
 					"numoutlets" : 1,
-					"outlettype" : [ "" ],
-					"patching_rect" : [ 155.0, 528.0, 60.0, 19.0 ],
-					"text" : "r source"
+					"outlettype" : [ "signal" ],
+					"patching_rect" : [ 155.0, 528.0, 111.0, 19.0 ],
+					"text" : "receive~ source"
 				}
 
 			}
@@ -214,11 +214,11 @@
 					"fontsize" : 10.0,
 					"id" : "obj-12",
 					"maxclass" : "newobj",
-					"numinlets" : 0,
+					"numinlets" : 1,
 					"numoutlets" : 1,
-					"outlettype" : [ "" ],
-					"patching_rect" : [ 67.0, 368.0, 66.0, 19.0 ],
-					"text" : "r tap_comb"
+					"outlettype" : [ "signal" ],
+					"patching_rect" : [ 67.0, 368.0, 124.0, 19.0 ],
+					"text" : "receive~ tap_comb"
 				}
 
 			}
@@ -228,11 +228,11 @@
 					"fontsize" : 10.0,
 					"id" : "obj-13",
 					"maxclass" : "newobj",
-					"numinlets" : 0,
+					"numinlets" : 1,
 					"numoutlets" : 1,
-					"outlettype" : [ "" ],
-					"patching_rect" : [ 25.0, 368.0, 44.0, 19.0 ],
-					"text" : "r comb"
+					"outlettype" : [ "signal" ],
+					"patching_rect" : [ 25.0, 368.0, 98.0, 19.0 ],
+					"text" : "receive~ comb"
 				}
 
 			}
@@ -352,8 +352,8 @@
 					"maxclass" : "newobj",
 					"numinlets" : 1,
 					"numoutlets" : 0,
-					"patching_rect" : [ 20.0, 227.0, 58.0, 19.0 ],
-					"text" : "s source"
+					"patching_rect" : [ 20.0, 227.0, 91.0, 19.0 ],
+					"text" : "send~ source"
 				}
 
 			}
