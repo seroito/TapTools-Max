@@ -14,10 +14,15 @@ The design (user, 2026-12-21, after looking at the first prototype in Max 9):
     See Also over other boxes). So the link and the menu work by themselves: textbutton -> [t b] -> [; max showdoc NAME.maxref.xml( (as Max's
     own jit.gl.tf help; `max openref` does not exist: "max: doesn't understand openref", 2026-12-21),
     and the See Also menu -> [prepend help] -> [pcontrol] (as Max 9's own extras/ObjectHelpLauncher.maxpat opens helps);
+  - a box is as wide as its text (newobj, message: text + 18 px), a one-line comment as wide as its text: the user narrowed
+    the column-wide boxes of prototype 3 by hand (adc~ 260 -> 61, sig~ 162 -> 60, "audio on" 260 -> 74, tap.scrub~ 2026-12-22);
+  - an object box whose text names a user interface class (ezdac~, scope~, ...) is that UI object: Max shows an ezdac~ typed
+    into an object box 45 x 45 and saves it as maxclass ezdac~; sized as a text box it hid the See Also below it (tap.vca~,
+    prototype 3, 2026-12-22). Such boxes become the UI object at its size (with arguments: they keep the text, get the size);
   - the help is scaled as a whole to Arial 13 (16 headings, 24 titles), like zooming in: places, sizes and the bends of the
     authors' cords keep their proportions (LitterPower's redesign_help.py, user's OK 2025); then left edges that are almost
     in line are put in line, and boxes that touch are moved apart to 6 px, the lower or right one with everything after it;
-  - every audio out has a live.gain~ (Max 9's own helps; starts at -12 dB) between the sound and the ezdac~/dac~; a gain~
+  - every audio out has a live.gain~ (Max 9's own helps; starts at -24 dB, user's wish 2026-12-22) between the sound and the ezdac~/dac~; a gain~
     that was the output gain becomes it (two gain~ for left and right become one stereo live.gain~);
   - the See Also box a little below the dac (without a dac: at the bottom left), and at the very bottom the licence
     (BSD 3-Clause, see LICENSE in the package) in Arial 12, one step below the text as fine print;
@@ -64,7 +69,7 @@ LICENSE = ('TapTools \u00a9 2002\u20132026 Timothy Place and the TapTools contri
            'BSD 3-Clause License: see the file LICENSE in the TapTools-Max package folder.')
 V = {k: 'tap_help_' + k for k in ('title', 'digest', 'description', 'ref', 'panel', 'logo', 'see_panel', 'see_title',
                                    'see_menu', 'license')}
-GAIN_DB = -12
+GAIN_DB = -24           # user, 2026-12-22: "please set output gain to -24dB in general everywhere"
 M = 10.0                # margin of the page
 PAD = 10.0              # inside the header
 LOGO_PX = 72.0
@@ -72,6 +77,7 @@ GAP = 6.0
 SNAP = 12.0             # left edges closer than this are put in line
 TOOLBARS = (90.0, 70.0)     # Max 9's window around the patcher (rect is the whole window)
 WIN_MAX = (1500.0, 900.0)
+FAR = 3000.0            # a box further right than this has run away (tap.chime.voices~, tap.jit.motion2, 2026-12-22)
 
 
 # ------------------------------------------------------------------ helpers
@@ -234,12 +240,69 @@ def zoom(p, f, x0, y0):
                                            for k, v in enumerate(m)]
 
 
+# Max 9's sizes of UI objects that are often typed into an object box (user's tap.vca~, 2026-12-22: ezdac~ 45 x 45, scope~ 130 x 130)
+UI_SIZE = {'ezdac~': (45.0, 45.0), 'ezadc~': (45.0, 45.0), 'scope~': (130.0, 130.0), 'spectroscope~': (300.0, 100.0)}
+
+
+def ui_class(b):
+    """The UI class an object box stands for (its first word), else ''."""
+    w = text(b).split() if b['maxclass'] == 'newobj' else []
+    return w[0] if w and w[0] in UI_SIZE else ''
+
+
+def ui_boxes(p):
+    """An object box that names a UI class is that UI object, as Max shows and saves it: alone it becomes the class itself,
+    with arguments it keeps its text; both at least as large as Max draws it. Returns the number of boxes changed."""
+    n = 0
+    for b in boxes(p):
+        c = ui_class(b)
+        if not c:
+            continue
+        r = rect(b)
+        w, h = UI_SIZE[c]
+        if r[3] < 0.6 * h:          # sized as a line of text
+            r[2], r[3] = w, h
+        b['patching_rect'] = [round(v, 1) for v in r]
+        if len(text(b).split()) == 1:
+            b['maxclass'] = c
+            for k in ('text', 'fontname', 'fontsize', 'fontface'):
+                b.pop(k, None)
+            if not b.get('numoutlets'):
+                b.pop('outlettype', None)
+        n += 1
+    return n
+
+
+def columns(p):
+    """Ids of object and message boxes in a column of at least three of the same width and left edge, one below the other
+    (tap.tapecho~'s message columns: the user kept them as they were, 2026-12-22)."""
+    bs = [b for b in boxes(p) if b['maxclass'] in ('newobj', 'message') and not b.get('hidden')]
+    keep = set()
+    for b in bs:
+        r = rect(b)
+        same = sorted((o for o in bs if abs(rect(o)[0] - r[0]) < 1.0 and abs(rect(o)[2] - r[2]) < 1.0), key=lambda o: rect(o)[1])
+        run = [same[0]] if same else []
+        for o in same[1:]:
+            q, last = rect(o), rect(run[-1])
+            if q[1] - (last[1] + last[3]) > 40.0:
+                if b in run and len(run) >= 3:
+                    break
+                run = []
+            run.append(o)
+        if b in run and len(run) >= 3:
+            keep |= {o['id'] for o in run}
+    return keep
+
+
 def fit_text(p):
-    """Arial in the guideline's sizes; every text box as high as its lines, and wide enough for a one-line box."""
+    """Arial in the guideline's sizes; every text box as high as its lines. A one-line object or message box is as wide as
+    its text (but room for its inlets and outlets, and a column of three or more of one width stays), a one-line comment
+    no wider than its text: the user narrowed prototype 3's wide boxes by hand (tap.scrub~, tap.reel~, 2026-12-22)."""
     hd.fonts(p)
+    kept = columns(p)
     for b in boxes(p):
         c = b['maxclass']
-        if c not in hd.WRAPS:
+        if c not in hd.WRAPS or ui_class(b):
             continue
         r = rect(b)
         px = b.get('fontsize', 13.0)
@@ -247,12 +310,16 @@ def fit_text(p):
         table = pd.font_table('arial', face)
         if c in ('newobj', 'message'):
             _, full = hd.wrapped(text(b), px, table, 1e9)
-            if '\n' not in text(b):
-                r[2] = max(r[2], round(full + 18.0 + 0.5))
+            several = r[3] > 1.5 * hd.BOX.get(px, px + 10)    # the author wrapped it on purpose (tap.jit.motion2: 64 in a row)
+            if '\n' not in text(b) and not several:
+                need = max(round(full + 18.0 + 0.5), 15.0 * max(b.get('numinlets', 1), b.get('numoutlets', 0)))
+                r[2] = max(r[2], need) if b['id'] in kept or b.get('hidden') else need
             n, _ = hd.wrapped(text(b), px, table, r[2] - 18.0 + 0.5)
             r[3] = hd.BOX.get(px, px + 10) + (n - 1) * hd.LINE.get(px, px + 2)
         else:
-            n, _ = hd.wrapped(text(b), px, table, r[2] - 12.0 + 0.5)
+            n, full = hd.wrapped(text(b), px, table, r[2] - 12.0 + 0.5)
+            if n == 1 and '\n' not in text(b) and not b.get('bgcolor') and text(b).strip():
+                r[2] = min(r[2], round(full + 12.0 + 0.5))
             r[3] = hd.ONE['comment'].get(px, px + 8) + (n - 1) * hd.LINE.get(px, px + 2)
             b.pop('linecount', None)
             if n > 1:
@@ -330,24 +397,24 @@ def open_up(p, skip=()):
                     if abs(ra[1] - rb[1]) <= 3.0 and oy > 0 and fed:    # one row, one feeds the other: below its sender
                         src, dst = (a, b) if (a['id'], b['id']) in feeds else (b, a)
                         rs = rect(src)
-                        hit = ('drop', dst, rs[1] + rs[3] + GAP - rect(dst)[1], rect(dst)[1])
+                        hit = ('drop', dst, rs[1] + rs[3] + GAP - rect(dst)[1], rect(dst)[1], None)
                     elif abs(ra[1] - rb[1]) <= 3.0 and oy > 0:         # one row: side by side
                         left, right = (a, b) if ra[0] <= rb[0] else (b, a)
                         rl, rr = rect(left), rect(right)
-                        hit = ('x', right, rl[0] + rl[2] + GAP - rr[0], rr[1])
+                        hit = ('x', right, rl[0] + rl[2] + GAP - rr[0], rr[1], left)
                     else:
-                        hit = ('y', b, ra[1] + ra[3] + GAP - rb[1], rb[1])
+                        hit = ('y', b, ra[1] + ra[3] + GAP - rb[1], rb[1], None)
                     break
                 if abs(ra[1] - rb[1]) <= 3.0 and oy > 0 and -GAP + 0.5 < ox <= 1.0:      # side by side, too close
                     left, right = (a, b) if ra[0] <= rb[0] else (b, a)
                     rl, rr = rect(left), rect(right)
-                    hit = ('x', right, rl[0] + rl[2] + GAP - rr[0], rr[1])
+                    hit = ('x', right, rl[0] + rl[2] + GAP - rr[0], rr[1], left)
                     break
             if hit:
                 break
         if not hit:
             break
-        axis, box, d, top = hit
+        axis, box, d, top, left = hit
         r = rect(box)
         if axis == 'drop':
             box['patching_rect'] = [r[0], round(r[1] + d, 1), r[2], r[3]]
@@ -358,7 +425,8 @@ def open_up(p, skip=()):
                 if m:
                     l['patchline']['midpoints'] = [v + d if k % 2 and v >= top - 0.5 else v for k, v in enumerate(m)]
         else:
-            shift(p, lambda o: abs(rect(o)[1] - top) <= 3.0 and rect(o)[0] >= r[0] - 0.5, d, 0.0)
+            # not the left box: at the same x it would move along and the two never part (tap.chime.voices~, 2026-12-22)
+            shift(p, lambda o: o is not left and abs(rect(o)[1] - top) <= 3.0 and rect(o)[0] >= r[0] - 0.5, d, 0.0)
     for pid, kids in members.items():       # panels around what lay on them
         pan = next(b for b in boxes(p) if b['id'] == pid)
         rs = [rect(b) for b in boxes(p) if b['id'] in kids]
@@ -369,6 +437,127 @@ def open_up(p, skip=()):
         y1 = max([r[1] + r[3]] + [k[1] + k[3] + 4 for k in rs])
         y0 = min([r[1]] + [k[1] - 4 for k in rs])
         pan['patching_rect'] = [r[0], y0, x1 - r[0], y1 - y0]
+
+
+def flow_down(p, skip=()):
+    """Every object below the boxes that feed it (user's layout, 2026-12-22: in the three helps the user laid out in Max 9
+    no cord runs upward; tap.tapecho~'s object was moved from the middle to below its controls). A box fed from below
+    moves down below its lowest sender, with what it feeds (only what lies at or below it) and the comments beside
+    those; open_up() then makes room. A loop (the box feeds its sender) is left alone. Returns the number of moves."""
+    moved, done = 0, set()
+    old = {b['id']: rect(b)[1] for b in boxes(p)}
+    for _ in range(200):
+        bs = {b['id']: b for b in solid(p, skip) if b['maxclass'] != 'comment'}
+        cords = [(l['patchline']['source'][0], l['patchline']['destination'][0]) for l in p.get('lines', [])
+                 if not l['patchline'].get('hidden')]
+        cords = [(s, d) for s, d in cords if s in bs and d in bs and s != d]
+        after = {}
+        for s, d in cords:
+            after.setdefault(s, set()).add(d)
+
+        def reach(start):
+            seen, todo = set(), [start]
+            while todo:
+                for n in after.get(todo.pop(), ()):
+                    if n not in seen:
+                        seen.add(n)
+                        todo.append(n)
+            return seen
+        hit = None
+        for s, d in sorted(cords, key=lambda c: (rect(bs[c[1]])[1], rect(bs[c[1]])[0])):
+            rs, rd = rect(bs[s]), rect(bs[d])
+            if rs[1] + rs[3] > rd[1] + 2.0 and d not in done and s not in reach(d):
+                hit = d
+                break
+        if hit is None:
+            break
+        down = reach(hit)
+        senders = [rect(bs[s]) for s, d in cords if d == hit and s not in down]
+        rd = rect(bs[hit])
+        dy = max(r[1] + r[3] for r in senders) + 3 * GAP - rd[1]
+        done.add(hit)
+        if dy <= 0:
+            continue
+        group = {hit} | {i for i in down if rect(bs[i])[1] >= rd[1] - 3.0}
+        for c in boxes(p):      # comments beside a moving box go with it
+            if c['maxclass'] == 'comment' and not c.get('hidden') and c['id'] not in skip:
+                rc_ = rect(c)
+                for i in [i for i in group if i in bs]:
+                    g = rect(bs[i])
+                    if abs(rc_[1] - g[1]) <= 6.0 and g[0] + g[2] - 2.0 <= rc_[0] <= g[0] + g[2] + 60.0:
+                        group.add(c['id'])
+                        break
+        shift(p, lambda b: b['id'] in group, 0.0, dy)
+        for l in (l['patchline'] for l in p.get('lines', [])):
+            a, b = l['source'][0] in group, l['destination'][0] in group
+            if a and b and l.get('midpoints'):
+                l['midpoints'] = [v + dy if k % 2 else v for k, v in enumerate(l['midpoints'])]
+            elif a != b:
+                l.pop('midpoints', None)
+        moved += 1
+    # a wide text that a moved box jumped over (the "Try:" of tap.scrub~ lay below the object, the object now lies below
+    # it) goes below the lowest of those boxes, as the user did in tap.tapecho~; comments beside the controls stay
+    bx0, _, bx1, _ = bounds(boxes(p))
+    for c in boxes(p):
+        r = rect(c)
+        if c['maxclass'] != 'comment' or c['id'] in skip or c.get('hidden') or r[2] < 0.6 * (bx1 - bx0):
+            continue
+        over = [rect(b) for b in boxes(p) if b['id'] in old and b is not c and not b.get('hidden')
+                and old[b['id']] < old[c['id']] and rect(b)[1] > r[1]]
+        if over:
+            c['patching_rect'] = [r[0], max(q[1] + q[3] for q in over) + 3 * GAP, r[2], r[3]]
+    if moved:
+        open_up(p, skip)
+        close_gaps(p, skip)
+    return moved
+
+
+def close_gaps(p, skip=(), most=40.0):
+    """Empty bands across the whole page taller than `most` shrink to 3 GAP, everything below moves up (a box in the groups
+    of several senders moved down once per sender: tap.scrub~, 2026-12-22). Cord bends below a band move with it."""
+    for _ in range(100):
+        rs = sorted((rect(b) for b in boxes(p) if not b.get('hidden') and b['id'] not in skip), key=lambda r: r[1])
+        if not rs:
+            return
+        bottom = rs[0][1] + rs[0][3]
+        cut = None
+        for r in rs[1:]:
+            if r[1] - bottom > most:
+                cut = (bottom, r[1] - bottom - 3 * GAP)
+                break
+            bottom = max(bottom, r[1] + r[3])
+        if cut is None:
+            return
+        line, d = cut
+        shift(p, lambda b: rect(b)[1] >= line, 0.0, -d)
+        for l in (l['patchline'] for l in p.get('lines', [])):
+            m = l.get('midpoints')
+            if m:
+                l['midpoints'] = [max(v - d, line) if k % 2 and v > line else v for k, v in enumerate(m)]
+
+
+def upward(p):
+    """Shown cords whose sender lies lower than the box it feeds, loops left out (the box feeds its sender back)."""
+    bs = {b['id']: b for b in boxes(p) if not b.get('hidden')}
+    cords = [(l['patchline']['source'][0], l['patchline']['destination'][0]) for l in p.get('lines', [])
+             if not l['patchline'].get('hidden')]
+    cords = [(s, d) for s, d in cords if s in bs and d in bs and s != d]
+    after = {}
+    for s, d in cords:
+        after.setdefault(s, set()).add(d)
+
+    def reaches(a, z):
+        seen, todo = set(), [a]
+        while todo:
+            for n in after.get(todo.pop(), ()):
+                if n == z:
+                    return True
+                if n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+        return False
+    return [(s, d) for s, d in cords
+            if rect(bs[s])[1] + rect(bs[s])[3] > rect(bs[d])[1] + 2.0 and not reaches(d, s)]
 
 
 # ------------------------------------------------------------------ audio out
@@ -502,6 +691,7 @@ def restyle_body(p, skip=()):
     """Zoom to 13, fonts, line up, move apart: one patcher (the main one without its header, or a subpatcher)."""
     x0, y0, _, _ = bounds(boxes(p))
     zoom(p, 13.0 / body_px(p) if body_px(p) < 13.0 else 1.0, x0, y0)
+    ui_boxes(p)
     fit_text(p)
     line_up(p, skip)
     open_up(p, skip)
@@ -542,10 +732,15 @@ def style(data, name):
     # the body: zoom to 13, audio out, See Also below the dac, line up, move apart
     x0, y0, _, _ = bounds(boxes(p))
     zoom(p, 13.0 / body_px(p) if body_px(p) < 13.0 else 1.0, x0, y0)
+    if ui_boxes(p):
+        notes.append('object boxes naming a UI class (ezdac~, scope~) made that UI object, at its size')
     fit_text(p)
     gain_notes, gains = audio_out(p, taken)
     notes += gain_notes
     taken |= gains
+    n = flow_down(p, head_ids)
+    if n:
+        notes.append(f'{n} boxes moved below the boxes that feed them')
     used = set(taken)
 
     def fresh():
@@ -759,6 +954,19 @@ def problems(data, name):
              if overlap(rect(a), rect(b))[0] > 1.0 and overlap(rect(a), rect(b))[1] > 1.0]
     if touch:
         bad.append(f'{name}: {len(touch)} pairs of boxes lie on each other, e.g. {touch[0]}')
+    flat = [b['id'] for b in bs if ui_class(b) and rect(b)[3] < 0.6 * UI_SIZE[ui_class(b)][1]]
+    if flat:
+        bad.append(f'{name}: {len(flat)} object boxes name a UI class but are sized as text (Max draws them larger), e.g. {flat[0]}')
+    gains = [b for b in bs if b['maxclass'] == 'live.gain~' and b.get('saved_attribute_attributes', {}).get('valueof', {})
+             .get('parameter_initial') not in (None, [GAIN_DB])]
+    if gains:
+        bad.append(f'{name}: live.gain~ does not start at {GAIN_DB} dB ({gains[0]["id"]})')
+    up = upward(p)
+    if up:
+        bad.append(f'{name}: {len(up)} cords run upward into the box they feed, e.g. {up[0]}')
+    far = [b['id'] for b in bs if rect(b)[0] > FAR or rect(b)[1] > 2 * FAR]
+    if far:
+        bad.append(f'{name}: {len(far)} boxes far off the page, e.g. {far[0]} at {rect(ids[far[0]])[:2]}')
     r = p.get('rect')
     if lic and r and rect(lic)[1] + rect(lic)[3] + TOOLBARS[1] > r[3] + 0.5 and r[3] < WIN_MAX[1]:
         bad.append(f'{name}: the window does not reach the licence line')
@@ -802,8 +1010,12 @@ def self_test():
     add(id='obj-8', maxclass='scope~', numinlets=2, patching_rect=[70.0, 120.0, 80.0, 40.0])  # on its sender (tap.303~ 2026-12-21)
     p['patcher']['lines'] = [cord('obj-3', 0, 'obj-4', 0), cord('obj-3', 0, 'obj-4', 1), cord('obj-5', 0, 'obj-3', 0),
                              cord('obj-7', 0, 'obj-5', 0), cord('obj-3', 0, 'obj-8', 0)]
+    add(id='obj-9', maxclass='message', text='set 1', numoutlets=1, outlettype=[''], fontsize=10.0,
+        patching_rect=[120.0, 200.0, 40.0, 18.0])   # feeds tap.x~ from below (user's tap.tapecho~ layout, 2026-12-22)
+    p['patcher']['lines'].append(cord('obj-9', 0, 'obj-3', 0))
     before = problems(p, 'tap.x~')
-    for want in ('live.gain~', 'no tap_help_license', 'autohelp', 'fixed page colour', 'cords of hidden boxes', 'below 12'):
+    for want in ('live.gain~', 'no tap_help_license', 'autohelp', 'fixed page colour', 'cords of hidden boxes', 'below 12',
+                 'run upward'):
         if not any(want in x for x in before):
             errors.append(f'the old state must fail with "{want}": {before}')
     q = copy.deepcopy(p)
@@ -828,6 +1040,8 @@ def self_test():
         errors.append(f'not moved apart: {rect(qb["obj-5"])} {rect(qb["obj-3"])}')
     if rect(qb['obj-8'])[1] < rect(qb['obj-3'])[1] + rect(qb['obj-3'])[3] + GAP - 0.01:
         errors.append(f'a box lying on its sender must go below it: {rect(qb["obj-8"])} {rect(qb["obj-3"])}')
+    if rect(qb['obj-3'])[1] < rect(qb['obj-9'])[1] + rect(qb['obj-9'])[3]:
+        errors.append(f'the object must go below the box that feeds it: {rect(qb["obj-3"])} {rect(qb["obj-9"])}')
     see = next(b for b in qb.values() if b.get('varname') == V['see_panel'])
     dac = qb['obj-4']
     if not (rect(see)[1] > rect(dac)[1] + rect(dac)[3] and abs(rect(see)[0] - rect(dac)[0]) < 1):
@@ -851,6 +1065,57 @@ def self_test():
     style(r, 'tap.x~')
     if any(b['maxclass'] == 'gain~' for b in boxes(r['patcher'])) or problems(r, 'tap.x~'):
         errors.append(f'gain~ not replaced: {problems(r, "tap.x~")}')
+    # two boxes at the same place in one row part (the left one stayed with the right one: runaway, tap.chime.voices~)
+    two = {'boxes': [{'box': {'id': i, 'maxclass': 'comment', 'text': 'x', 'patching_rect': [10.0, 10.0, 200.0, 21.0]}}
+                     for i in ('obj-1', 'obj-2')], 'lines': []}
+    open_up(two)
+    xs = sorted(rect(b)[0] for b in boxes(two))
+    if xs != [10.0, 10.0 + 200.0 + GAP]:
+        errors.append(f'two boxes at one place: {xs}')
+    far = copy.deepcopy(q)
+    boxes(far['patcher'])[-2]['patching_rect'][0] = 5000.0
+    if not any('far off the page' in x for x in problems(far, 'tap.x~')):
+        errors.append('a box at x 5000 must fail')
+    gap = {'boxes': [{'box': {'id': 'obj-1', 'maxclass': 'message', 'text': 'a', 'patching_rect': [10.0, 10.0, 40.0, 23.0]}},
+                     {'box': {'id': 'obj-2', 'maxclass': 'message', 'text': 'b', 'patching_rect': [10.0, 333.0, 40.0, 23.0]}}],
+           'lines': []}
+    close_gaps(gap)
+    if rect(boxes(gap)[1])[1] != 10.0 + 23.0 + 3 * GAP:
+        errors.append(f'an empty band of 300 px must close: {rect(boxes(gap)[1])}')
+    # a box the author wrapped on purpose keeps its width (tap.jit.motion2: 64 in a row)
+    w = {'boxes': [{'box': {'id': 'obj-1', 'maxclass': 'newobj', 'text': 'tap.jit.motion2', 'fontsize': 13.0,
+                            'patching_rect': [10.0, 10.0, 22.0, 92.0]}}], 'lines': []}
+    fit_text(w)
+    if rect(boxes(w)[0])[2] != 22.0:
+        errors.append(f'a wrapped box was widened: {rect(boxes(w)[0])}')
+    # boxes as wide as their text; a column of three stays; an ezdac~ typed into an object box is the ezdac~ (tap.vca~)
+    t = {'boxes': [{'box': {'id': 'obj-1', 'maxclass': 'newobj', 'text': 'adc~', 'fontsize': 13.0, 'numinlets': 1,
+                            'numoutlets': 2, 'patching_rect': [10.0, 10.0, 260.0, 23.0]}},
+                   {'box': {'id': 'obj-2', 'maxclass': 'comment', 'text': 'audio on', 'fontsize': 13.0,
+                            'patching_rect': [10.0, 40.0, 260.0, 21.0]}},
+                   {'box': {'id': 'obj-6', 'maxclass': 'newobj', 'text': 'ezdac~', 'fontsize': 13.0, 'numinlets': 2,
+                            'numoutlets': 0, 'patching_rect': [10.0, 300.0, 140.8, 23.0]}}]
+         + [{'box': {'id': f'obj-{k}', 'maxclass': 'message', 'text': 'clear', 'fontsize': 13.0, 'numoutlets': 1,
+                     'patching_rect': [300.0, 10.0 + 29.0 * k, 238.0, 23.0]}} for k in (3, 4, 5)], 'lines': []}
+    ui_boxes(t)
+    fit_text(t)
+    tb = {b['id']: b for b in boxes(t)}
+    if not 40.0 < rect(tb['obj-1'])[2] < 70.0 or not 50.0 < rect(tb['obj-2'])[2] < 90.0:
+        errors.append(f'wide boxes not narrowed to their text: {rect(tb["obj-1"])} {rect(tb["obj-2"])}')
+    if [rect(tb[f'obj-{k}'])[2] for k in (3, 4, 5)] != [238.0] * 3:
+        errors.append('a column of three message boxes of one width must keep it')
+    if tb['obj-6']['maxclass'] != 'ezdac~' or rect(tb['obj-6'])[2:] != [45.0, 45.0]:
+        errors.append(f'ezdac~ in an object box: {tb["obj-6"]}')
+    u = copy.deepcopy(q)
+    u['patcher']['boxes'].append({'box': {'id': 'obj-99', 'maxclass': 'newobj', 'text': 'scope~', 'numinlets': 2,
+                                          'numoutlets': 0, 'patching_rect': [400.0, 900.0, 140.8, 23.0]}})
+    if not any('UI class' in x for x in problems(u, 'tap.x~')):
+        errors.append('a scope~ sized as text must fail')
+    for b in boxes(u['patcher']):
+        if b['maxclass'] == 'live.gain~':
+            b['saved_attribute_attributes']['valueof']['parameter_initial'] = [-12]
+    if not any('does not start at' in x for x in problems(u, 'tap.x~')):
+        errors.append('a live.gain~ at -12 dB must fail')
     # the real old tap.comb~ help (from git) fails
     import subprocess
     old = subprocess.run(['git', '-C', ROOT, 'show', 'a2c5daf:help/tap.comb~.maxhelp'], capture_output=True, text=True)
