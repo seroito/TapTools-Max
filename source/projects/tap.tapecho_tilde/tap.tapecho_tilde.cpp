@@ -17,6 +17,9 @@
 ///             while the saturator is engaged, the effective regeneration is capped back to 1.0
 ///             per sample whenever @drive is 0; the attribute keeps its value and it takes effect
 ///             again when drive returns.
+///             That cap of 1.0 holds for one head at level 1 only: every active head feeds back at
+///             its level, so this wrapper gives the kernel at most 1 / the sum of the head levels at
+///             drive 0, and its default regen is 0.2, below the 0.25 where four heads start to grow.
 ///
 ///             The head layout defaults to four evenly spaced heads (0.25, 0.5, 0.75, 1.0 of the
 ///             span). That spacing is nominal, not measured from any unit — set @ratios for a
@@ -37,6 +40,7 @@
 // Copyright 2026 Timothy Place.
 
 #include <algorithm>
+#include <cmath>
 
 #include <taptools/tapecho.h>
 
@@ -50,15 +54,22 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
     // Constructed before the attributes below so their defaults can forward into it.
     kernel::machine m_machine;
     bool            m_geometry_dirty{false};
+    // Every active head feeds back at its level, so one pass returns regen times the sum of the
+    // levels: with the four default heads at 1 the echo grew from regen 0.25 on, and at drive 0
+    // (no saturator) without any bound (user's test T1-03, 2026-12-22). Hence the default 0.2, and
+    // at drive 0 the kernel gets at most 1 / that sum; the attribute keeps its value.
+    static constexpr double k_default_regen{0.2};
+    double                  m_regen_wanted{k_default_regen};
 
   public:
     MIN_DESCRIPTION{"A multi-head tape echo. One record head, a span of moving tape, and up to "
                     "four playback heads at settable positions along it, summed to stereo. span "
                     "is the motor (the delay of a head at the far end of the path) and moves "
                     "every head together, bending pitch as it goes — honest varispeed. "
-                    "Regeneration may pass 1.0 into deliberate self-oscillation, bounded by the "
-                    "drive saturator rather than a feedback cap, and capped back to 1.0 whenever "
-                    "drive is 0. Shares its tape machinery with tap.discreet~. The optional "
+                    "Regeneration may pass the point where the heads together return more than "
+                    "they got (four heads at level 1: regen 0.25) into deliberate self-oscillation, "
+                    "bounded by the drive saturator rather than a feedback cap, and capped below that "
+                    "point whenever drive is 0. Shares its tape machinery with tap.discreet~. The optional "
                     "argument sets the maximum span in seconds (the tape bought at DSP start). "
                     "For multichannel signals, wrap this object in an mc. operator."};
     MIN_TAGS{"delays"};
@@ -94,6 +105,7 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
     attribute<int> heads{this, "heads", kernel::k_max_heads, setter{MIN_FUNCTION{
                              const int v = std::clamp(static_cast<int>(args[0]), 0, kernel::k_max_heads);
                              m_machine.set_heads(v);
+                             apply_regen();
                              return {v};
                          }},
                          description{"Number of active playback heads (0 to 4). A mute, not a freeze: inactive heads "
@@ -121,6 +133,7 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
             for (size_t i = 0; i < args.size() && i < static_cast<size_t>(kernel::k_max_heads); ++i) {
                 m_machine.set_head_level(static_cast<int>(i), static_cast<double>(args[i]));
             }
+            apply_regen();
             return args;
         }},
         description{"Per-head linear level, slewed. Unclamped (negative flips polarity, like a mixer). This is also "
@@ -139,15 +152,18 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
         description{"Per-head equal-power pan, -1 (hard left) to 1 (hard right), slewed. Endpoints are exact: a "
                     "hard-panned head is bitwise absent from the far bus."}};
 
-    attribute<number> regen{this, "regen", kernel::k_default_regen, setter{MIN_FUNCTION{
+    attribute<number> regen{this, "regen", k_default_regen, setter{MIN_FUNCTION{
                                 const double v =
                                     std::clamp(static_cast<double>(args[0]), 0.0, kernel::k_regen_max_driven);
-                                m_machine.set_regen(v);
+                                m_regen_wanted = v;
+                                apply_regen();
                                 return {v};
                             }},
-                            description{"Regeneration into the record head (0 to 1.5). Past 1.0 the loop "
-                                        "self-oscillates — bounded by the drive saturator, not by a gain cap — and "
-                                        "values above 1.0 only take effect while drive is above zero."}};
+                            description{"Regeneration into the record head (0 to 1.5, default 0.2). Every active "
+                                        "head feeds back at its level, so the loop self-oscillates once regen "
+                                        "times the sum of the head levels passes 1 (four heads at level 1: from "
+                                        "0.25 on), bounded by the drive saturator. At drive 0 it is capped at 1 / "
+                                        "that sum, so the echo cannot grow."}};
 
     attribute<number> darken{this, "darken", kernel::k_default_darken_hz, setter{MIN_FUNCTION{
                                  const double v =
@@ -163,12 +179,13 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
     attribute<number> drive{this, "drive", kernel::k_default_drive, setter{MIN_FUNCTION{
                                 const double v = std::max(0.0, static_cast<double>(args[0]));
                                 m_machine.set_drive(v);
+                                apply_regen();
                                 return {v};
                             }},
                             description{"Record-head saturation drive (0 or more). Any value above zero bounds the "
                                         "loop absolutely (the returned signal can never exceed 1/drive) and is what "
-                                        "makes regen above 1.0 safe; 0 is exactly linear and caps the effective "
-                                        "regen back to 1.0."}};
+                                        "makes a self-oscillating regen safe; 0 is exactly linear and caps the "
+                                        "effective regen at 1 / the sum of the head levels."}};
 
     attribute<number> input{this, "input", 1.0, setter{MIN_FUNCTION{
                                 const double v = static_cast<double>(args[0]);
@@ -258,6 +275,20 @@ class tapecho : public object<tapecho>, public sample_operator<1, 2> {
     }
 
   private:
+    // What the kernel gets as regen: the attribute's value, at drive 0 at most 1 / the sum of the
+    // active head levels (the kernel's own cap of 1.0 holds only for a single head at level 1).
+    void apply_regen() {
+        double sum = 0.0;
+        for (int i = 0; i < m_machine.heads(); ++i) {
+            sum += std::abs(m_machine.head_level(i));
+        }
+        double r = m_regen_wanted;
+        if (m_machine.drive() <= 0.0 && sum > 1.0) {
+            r = std::min(r, 1.0 / sum);
+        }
+        m_machine.set_regen(r);
+    }
+
     // The kernel limits span to the tape it has. Without a tape yet, or with a tape that was too short
     // until now, that is not what the attribute says: so set it again, without a glide.
     void prepare_tape() {

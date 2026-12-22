@@ -107,7 +107,7 @@
      ],
      "numinlets": 1,
      "numoutlets": 0,
-     "text": "One record head, a span of moving tape, and up to four playback heads along it. span is the motor \u2014 the delay of the head at the far end \u2014 so moving it moves every head together and bends pitch on the way, which is what a tape speed change is. Past 1.0, regen self-oscillates: the drive saturator is what bounds it, not a feedback cap.",
+     "text": "One record head, a span of moving tape, and up to four playback heads along it. span is the motor \u2014 the delay of the head at the far end \u2014 so moving it moves every head together and bends pitch on the way, which is what a tape speed change is. Every head feeds back at its level: four heads at level 1 self-oscillate from regen 0.25 on; the drive saturator is what bounds it, not a feedback cap.",
      "fontsize": 12.0,
      "fontname": "Arial"
     }
@@ -199,7 +199,7 @@
       "signal",
       "signal"
      ],
-     "text": "tap.tapecho~ 4. @span 400 @regen 0.5 @mix 50"
+     "text": "tap.tapecho~ 4. @span 400 @regen 0.2 @mix 50"
     }
    },
    {
@@ -630,7 +630,7 @@
      "outlettype": [
       ""
      ],
-     "text": "regen 0.5, input 1."
+     "text": "regen 0.2, input 1."
     }
    },
    {
@@ -663,7 +663,7 @@
      ],
      "numinlets": 1,
      "numoutlets": 0,
-     "text": "Try: start the clicks and set the head layout \u2014 four evenly spaced heads, then the Copicat-style three. Then push past unity (drive 0.7, regen 1.35) and pull your hands off with input 0.: the loop keeps building on what you already gave it, bounded by the saturator rather than by a gain cap. Ride darken while it howls, then bring it home \u2014 or hit clear, the eject button. Drop drive to 0 mid-howl and the effective regen falls back to 1.0: the attribute keeps its value and returns when drive does.",
+     "text": "Try: start the clicks and set the head layout \u2014 four evenly spaced heads, then the Copicat-style three. Then push past unity (drive 0.7, regen 1.35) and pull your hands off with input 0.: the loop keeps building on what you already gave it, bounded by the saturator rather than by a gain cap. Ride darken while it howls, then bring it home \u2014 or hit clear, the eject button. Drop drive to 0 mid-howl and the effective regen falls back to where the echo cannot grow: the attribute keeps its value and returns when drive does.",
      "fontsize": 12.0,
      "fontname": "Arial"
     }

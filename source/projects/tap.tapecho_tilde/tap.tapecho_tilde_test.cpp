@@ -36,7 +36,7 @@ SCENARIO("tap.tapecho~ instantiates with the documented defaults") {
             REQUIRE(static_cast<double>(my_object.maxspan) == 4.0);
             REQUIRE(static_cast<double>(my_object.span) == 375.0);
             REQUIRE(static_cast<int>(my_object.heads) == 4);
-            REQUIRE(static_cast<double>(my_object.regen) == 0.35);
+            REQUIRE(static_cast<double>(my_object.regen) == 0.2);
             REQUIRE(static_cast<double>(my_object.darken) == 4000.0);
             REQUIRE(static_cast<double>(my_object.drive) == 0.5);
             REQUIRE(static_cast<double>(my_object.input) == 1.0);
@@ -225,6 +225,86 @@ SCENARIO("tap.tapecho~ plays the span that its attribute shows") {
             my_object.maxspan = 1.0;
             my_object.dspsetup();
             REQUIRE(std::abs(delay_of_impulse(500.0) - samples_for_ms(500.0)) <= 2);
+        }
+    }
+}
+
+// The user's test T1-03 (2026-12-22): a click into a new tap.tapecho~ never stopped and got deeper
+// and louder. Every head feeds back at its level, so the four default heads returned 4 x 0.35 =
+// 1.4 times each pass. The default is now 0.2; a click must die away.
+namespace {
+    // RMS of the left outlet over each of `windows` windows of `seconds`, after one click.
+    std::vector<double> click_rms(tapecho& echo, int windows, double seconds) {
+        std::vector<double> rms;
+        const long          n     = static_cast<long>(seconds * k_mock_sr);
+        bool                first = true;
+        for (int w = 0; w < windows; ++w) {
+            double sum = 0.0;
+            for (long i = 0; i < n; ++i) {
+                const auto y = echo(first ? 1.0 : 0.0);
+                first        = false;
+                sum += y[0] * y[0];
+            }
+            rms.push_back(std::sqrt(sum / static_cast<double>(n)));
+        }
+        return rms;
+    }
+} // namespace
+
+SCENARIO("tap.tapecho~ at its defaults lets a click die away") {
+    ext_main(nullptr);
+
+    GIVEN("a new object, nothing set") {
+        test_wrapper<tapecho> an_instance;
+        tapecho&              my_object = an_instance;
+
+        WHEN("one click goes in and 12 s are played") {
+            const auto rms = click_rms(my_object, 6, 2.0);
+
+            THEN("the echo is there at first, and gone after 10 s") {
+                REQUIRE(rms[0] > 0.001);
+                REQUIRE(rms[5] < 1e-4);
+                REQUIRE(rms[5] < rms[0] * 0.01);
+            }
+        }
+    }
+}
+
+// At drive 0 there is no saturator: the kernel's cap of 1.0 holds for one head only, and four heads
+// at level 1 grew without bound (regen 1.0: numbers beyond 1e50 after 20 s). The wrapper caps the
+// kernel's regen at 1 / the sum of the head levels; the attribute keeps its value.
+SCENARIO("tap.tapecho~ at drive 0 cannot grow, whatever regen and the heads say") {
+    ext_main(nullptr);
+
+    GIVEN("four heads at level 1, drive 0, regen 1.0") {
+        test_wrapper<tapecho> an_instance;
+        tapecho&              my_object = an_instance;
+        my_object.smooth                = 0.0;
+        my_object.drive                 = 0.0;
+        my_object.regen                 = 1.0;
+        my_object.levels                = atoms{1.0, 1.0, 1.0, 1.0};
+
+        THEN("the attribute keeps its value") {
+            REQUIRE(static_cast<double>(my_object.regen) == 1.0);
+        }
+        WHEN("one click goes in and 20 s are played") {
+            const auto rms = click_rms(my_object, 10, 2.0);
+
+            THEN("the echo stays bounded: it never grows past its first seconds") {
+                for (double r : rms) {
+                    REQUIRE(std::isfinite(r));
+                    REQUIRE(r <= rms[0] * 1.5 + 1e-9);
+                }
+            }
+        }
+        WHEN("drive comes back, the stored regen takes effect again") {
+            my_object.drive = 0.5;
+            const auto rms  = click_rms(my_object, 5, 2.0);
+
+            THEN("it self-oscillates, bounded by the saturator") {
+                REQUIRE(rms[4] > rms[0]);
+                REQUIRE(rms[4] < 4.0);
+            }
         }
     }
 }
