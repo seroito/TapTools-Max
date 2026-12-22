@@ -40,6 +40,6 @@ memory note `local-paths`. Resolve them yourself; never write the real values in
 Rules as always: the desired function comes first and nothing that works is removed; Windows builds only, macOS when I ask for it; commit
 and push only when I say so, only to `origin`, files staged by name, one commit per change; no private data; I install and test in Max
 myself; other projects only in their own sessions; commands longer than about a minute run in the background; on "prepare for restart" save
-everything and print this prompt; on "save state" (or when the session gets long) save everything without printing it.
+everything and put this prompt into your reply text (a code block; tool output is not shown to me); on "save state" (or when the session gets long) save everything without printing it.
 
 My test results follow below (if nothing follows, go on with NEXT).
