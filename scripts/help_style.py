@@ -366,7 +366,13 @@ def line_up(p, skip=()):
             for b in g:
                 x = target if target is not None else min(rect(c)[0] for c in g)
                 if rect(b)[0] != x and (target is not None or fits(b, x)):
-                    b['patching_rect'] = [x] + rect(b)[1:]
+                    r = rect(b)
+                    # its label beside it goes along (tap.harmony~, 2026-12-22: "chord" moved 20 px left, its text stayed)
+                    for c in solid(p, skip):
+                        q = rect(c)
+                        if c['maxclass'] == 'comment' and c not in g and abs(q[1] - r[1]) <= 8.0 and 0 <= q[0] - (r[0] + r[2]) <= 30.0:
+                            c['patching_rect'] = [q[0] + x - r[0]] + q[1:]
+                    b['patching_rect'] = [x] + r[1:]
                     moved += 1
     return moved
 
@@ -560,6 +566,155 @@ def upward(p):
             if rect(bs[s])[1] + rect(bs[s])[3] > rect(bs[d])[1] + 2.0 and not reaches(d, s)]
 
 
+# ------------------------------------------------------------------ the user's layout decisions, round 4 (2026-12-22)
+CONTROLS = ('flonum', 'number', 'toggle', 'slider', 'dial', 'live.dial', 'live.numbox', 'live.toggle')
+SET_MSG = re.compile(r'^[A-Za-z_][\w.]*\s+\$1$')
+MIN_W = 500.0           # the header needs the title, the link and the logo
+NOTE_W = 350.0          # a comment beside a control (user's tap.comb~: 393 -> 260, 425 -> 350)
+
+
+def one_line(b):
+    return b['maxclass'] == 'comment' and not b.get('linecount') and '\n' not in text(b) and '\r' not in text(b)
+
+
+def setting_columns(p, skip=()):
+    """Settings stacked one below the other (a short label, below it a number box or toggle, below that its "NAME $1"
+    message, all into one object) become columns side by side in one row, as the user laid out tap.convolve~'s mix, gain,
+    predelay and normalize (2026-12-22). Stacks with a longer text beside a setting stay (tap.comb~: each setting with its
+    explanation). Returns the number of stacks turned into a row."""
+    bs = {b['id']: b for b in solid(p, skip)}
+    ls = [l['patchline'] for l in p.get('lines', []) if not l['patchline'].get('hidden')]
+    out_of = lambda i: [l for l in ls if l['source'][0] == i]
+    into = lambda i: [l for l in ls if l['destination'][0] == i]
+    groups = []
+    for m in (b for b in bs.values() if b['maxclass'] == 'message' and SET_MSG.match(text(b).strip())):
+        src, dst = into(m['id']), out_of(m['id'])
+        if len(src) != 1 or len({l['destination'][0] for l in dst}) != 1 or src[0]['source'][0] not in bs:
+            continue
+        c = bs[src[0]['source'][0]]
+        if c['maxclass'] not in CONTROLS or len(out_of(c['id'])) != 1:
+            continue
+        rc, rm = rect(c), rect(m)
+        if not (rm[1] > rc[1] and abs(rm[0] - rc[0]) <= 3 * SNAP):
+            continue
+        above = [b for b in bs.values() if one_line(b) and b['id'] not in (c['id'], m['id'])
+                 and 0 <= rc[1] - (rect(b)[1] + rect(b)[3]) <= 30.0 and abs(rect(b)[0] - rc[0]) <= 3 * SNAP and rect(b)[2] <= 160.0]
+        if len(above) != 1:
+            continue
+        top = rect(above[0])[1]
+        beside = [b for b in bs.values() if b['maxclass'] == 'comment' and b is not above[0] and rect(b)[0] > min(rc[0] + rc[2], rm[0] + rm[2])
+                  and rect(b)[0] - max(rc[0] + rc[2], rm[0] + rm[2]) < 120.0 and top - 4 <= rect(b)[1] <= rm[1] + rm[3]]
+        groups.append({'label': above[0], 'control': c, 'message': m, 'target': dst[0]['destination'][0], 'top': top,
+                       'x': min(rect(above[0])[0], rc[0], rm[0]), 'long': bool(beside)})
+    done = 0
+    for target in {g['target'] for g in groups}:
+        stack = sorted((g for g in groups if g['target'] == target), key=lambda g: g['top'])
+        runs, cur = [], []
+        for g in stack:
+            if cur and (abs(g['x'] - cur[-1]['x']) > 3 * SNAP or g['top'] - (rect(cur[-1]['message'])[1] + rect(cur[-1]['message'])[3]) > 80.0):
+                runs.append(cur)
+                cur = []
+            cur.append(g)
+        runs.append(cur)
+        for run in runs:
+            if len(run) < 3 or any(g['long'] for g in run):
+                continue
+            x, top = min(g['x'] for g in run), run[0]['top']
+            for g in run:
+                parts = [g['label'], g['control'], g['message']]
+                y = top
+                for b in parts:
+                    r = rect(b)
+                    b['patching_rect'] = [x, y, r[2], r[3]]
+                    y += r[3] + GAP
+                x += max(rect(b)[2] for b in parts) + 2 * GAP
+            for l in ls:
+                if any(l['source'][0] == g['control']['id'] or l['source'][0] == g['message']['id'] for g in run):
+                    l.pop('midpoints', None)
+            done += 1
+    if done:
+        close_gaps(p, skip)
+    return done
+
+
+def heading_in_line(p, skip=()):
+    """A heading ("Attributes", "Messages": a one-line comment larger or bolder than the text) starts where the column of
+    controls below it starts (user's tap.comb~, 2026-12-22: 165 -> 184, the controls at 184). Returns the number moved."""
+    n = 0
+    bs = solid(p, skip)
+    for h in bs:
+        if not one_line(h) or not (b_px(h) > 13.0 or h.get('fontface') in (1, 3)):
+            continue
+        r = rect(h)
+        below = [rect(b) for b in bs if b['maxclass'] != 'comment' and 0 <= rect(b)[1] - (r[1] + r[3]) <= 50.0
+                 and r[0] - 30.0 <= rect(b)[0] <= r[0] + 80.0]
+        if below and abs(min(q[0] for q in below) - r[0]) > 1.0:
+            moved = [min(q[0] for q in below)] + r[1:]
+            if any(o is not h and min(overlap(moved, rect(o))) > -GAP + 0.5 for o in bs):
+                continue
+            h['patching_rect'] = moved
+            n += 1
+    return n
+
+
+def b_px(b):
+    return float(b.get('fontsize', 13.0))
+
+
+def notes_beside(p, skip=()):
+    """A comment in the row of a control or object, right beside it, at most NOTE_W wide (it wraps into more lines; user's
+    tap.comb~ and tap.convolve~, 2026-12-22). Returns the number narrowed."""
+    n = 0
+    bs = solid(p, skip)
+    for c in bs:
+        r = rect(c)
+        if c['maxclass'] != 'comment' or r[2] <= NOTE_W + 10.0 or c.get('bgcolor'):
+            continue
+        if any(b['maxclass'] != 'comment' and abs(rect(b)[1] - r[1]) <= 8.0 and 0 <= r[0] - (rect(b)[0] + rect(b)[2]) <= 80.0 for b in bs):
+            px = c.get('fontsize', 13.0)
+            lines, _ = hd.wrapped(text(c), px, pd.font_table('arial', hd.face(c, p)), NOTE_W - 12.0 + 0.5)
+            grown = [r[0], r[1], NOTE_W, hd.ONE['comment'].get(px, px + 8) + (lines - 1) * hd.LINE.get(px, px + 2)]
+            if any(o is not c and min(overlap(grown, rect(o))) > -GAP + 0.5 for o in bs):
+                continue        # no room below it: it stays wide (moving what lies there ran tap.jit.motion2 away)
+            c['patching_rect'] = grown
+            c.pop('linecount', None)
+            if lines > 1:
+                c['linecount'] = lines
+            n += 1
+    return n
+
+
+def page_width(p, skip=(), x0=None):
+    """The page is as wide as its controls, objects and short texts (at least MIN_W): long texts wrap to it (user's
+    tap.tapecho~ 2026-12-22: header 821 -> 787 px, the "Try:" text from 834 to 510 px). Returns the width."""
+    shown = [b for b in boxes(p) if not b.get('hidden') and b['id'] not in skip]
+    if not shown:
+        return MIN_W
+    x0 = min(rect(b)[0] for b in shown) if x0 is None else x0
+    texts = [b for b in shown if b['maxclass'] == 'comment' and (rect(b)[2] > 400.0)]
+    rest = [rect(b)[0] + rect(b)[2] for b in shown if b not in texts]
+    width = max(MIN_W, (max(rest) if rest else x0) - x0)
+    others = [b for b in solid(p, skip)]
+    for b in sorted(texts, key=lambda b: -(rect(b)[0] + rect(b)[2])):
+        r = rect(b)
+        if r[0] + r[2] <= x0 + width:
+            continue
+        w = max(300.0, x0 + width - r[0])
+        px = b.get('fontsize', 13.0)
+        n, _ = hd.wrapped(text(b), px, pd.font_table('arial', hd.face(b, p)), w - 12.0 + 0.5)
+        grown = [r[0], r[1], w, hd.ONE['comment'].get(px, px + 8) + (n - 1) * hd.LINE.get(px, px + 2)]
+        # only where the taller text has room below it: else open_up() pushes what lies there (tap.jit.motion2: its row of
+        # 64 narrow boxes ran to x 6600, 2026-12-22) and the page stays as wide as the text
+        if any(o is not b and min(overlap(grown, rect(o))) > -GAP + 0.5 for o in others):
+            width = r[0] + r[2] - x0
+            continue
+        b['patching_rect'] = grown
+        b.pop('linecount', None)
+        if n > 1:
+            b['linecount'] = n
+    return width
+
+
 # ------------------------------------------------------------------ audio out
 SIGNAL = ('signal', 'multichannelsignal')
 
@@ -738,6 +893,10 @@ def style(data, name):
     gain_notes, gains = audio_out(p, taken)
     notes += gain_notes
     taken |= gains
+    k = setting_columns(p, head_ids)
+    if k:
+        notes.append(f'{k} stacks of settings laid out as columns in a row')
+    k = notes_beside(p, head_ids) + heading_in_line(p, head_ids)
     n = flow_down(p, head_ids)
     if n:
         notes.append(f'{n} boxes moved below the boxes that feed them')
@@ -784,7 +943,10 @@ def style(data, name):
             sp['rect'] = [sp['rect'][0], sp['rect'][1], round(min(r + M + TOOLBARS[0], WIN_MAX[0])),
                           round(min(bottom + M + TOOLBARS[1], WIN_MAX[1]))]
     x0, y0, x1, y1 = bounds(boxes(p))
-    width = max(600.0, x1 - x0)
+    width = page_width(p, inner, x0)      # sets the heights itself: a second fit_text() ran tap.jit.motion2 away
+    open_up(p, inner)
+    _place_see(see_panel, see)
+    x0, y0, x1, y1 = bounds(boxes(p))
     # the header
     title_t, digest_t = name, digest_ref or texts.get('digest') or ''
     desc_t = texts.get('description') or ''
@@ -793,7 +955,7 @@ def style(data, name):
     dw = width - 3 * PAD - LOGO_PX
     title = {'id': fresh(), 'maxclass': 'comment', 'numinlets': 1, 'numoutlets': 0, 'text': title_t, 'fontname': 'Arial',
              'fontsize': 24.0, 'fontface': 1, 'textcolor': list(BLACK), 'varname': V['title'],
-             'patching_rect': [tx, top + 6.0, dw, 33.0]}
+             'patching_rect': [tx, top + 6.0, min(dw, round(pd.text_width(title_t, 24.0, pd.font_table('arial', 1)) + 12.5)), 33.0]}
     ref_t = f'open {name} reference'
     ref_w = round(pd.text_width(ref_t, 13.0, pd.font_table('arial', 2)) + 10.0)
     ref = {'id': fresh(), 'maxclass': 'textbutton', 'numinlets': 1, 'numoutlets': 3, 'outlettype': ['', '', 'int'],
@@ -809,6 +971,8 @@ def style(data, name):
               'patching_rect': [tx, top + 6.0 + 33.0 + 20.0 + 4.0, dw, dh]}
     if dn > 1:
         digest['linecount'] = dn
+    else:       # as wide as its text, as the user narrowed it (tap.convolve~, 2026-12-22)
+        digest['patching_rect'][2] = min(dw, round(pd.text_width(digest_t, 13.0, pd.font_table('arial', 0)) + 12.5))
     text_bottom = top + 6.0 + 33.0 + 20.0 + 4.0 + dh
     head_h = max(text_bottom - top, LOGO_PX + 2 * PAD) + PAD
     logo = {'id': fresh(), 'maxclass': 'fpic', 'numinlets': 1, 'numoutlets': 0, 'autofit': 1, 'pic': LOGO,
@@ -1116,6 +1280,60 @@ def self_test():
             b['saved_attribute_attributes']['valueof']['parameter_initial'] = [-12]
     if not any('does not start at' in x for x in problems(u, 'tap.x~')):
         errors.append('a live.gain~ at -12 dB must fail')
+    # the user's round-4 decisions (tap.convolve~, tap.comb~, tap.tapecho~, 2026-12-22)
+    def b(i, c, t, r, **k):
+        return {'box': dict(id=i, maxclass=c, text=t, patching_rect=r, numinlets=2, numoutlets=1, fontsize=13.0, **k)}
+    st = {'boxes': [b('obj-1', 'newobj', 'tap.x~', [10.0, 600.0, 80.0, 23.0])], 'lines': []}
+    for k, (name, y) in enumerate((('mix', 300.0), ('gain', 400.0), ('predelay', 500.0))):
+        st['boxes'] += [b(f'obj-l{k}', 'comment', name, [300.0, y, 60.0, 21.0]), b(f'obj-c{k}', 'flonum', '', [300.0, y + 27.0, 58.0, 23.0]),
+                        b(f'obj-m{k}', 'message', name + ' $1', [300.0, y + 56.0, 70.0, 23.0])]
+        st['lines'] += [{'patchline': {'source': [f'obj-c{k}', 0], 'destination': [f'obj-m{k}', 0]}},
+                        {'patchline': {'source': [f'obj-m{k}', 0], 'destination': ['obj-1', 0]}}]
+    longer = copy.deepcopy(st)
+    longer['boxes'].append(b('obj-d', 'comment', 'what the gain does, in a longer sentence', [380.0, 427.0, 300.0, 21.0]))
+    setting_columns(st)
+    sb = {x['id']: x for x in boxes(st)}
+    ys = {rect(sb[f'obj-c{k}'])[1] for k in range(3)}
+    xs = [rect(sb[f'obj-c{k}'])[0] for k in range(3)]
+    if len(ys) != 1 or not xs[0] < xs[1] < xs[2] or rect(sb['obj-l0'])[1] >= rect(sb['obj-c0'])[1] or rect(sb['obj-m0'])[1] <= rect(sb['obj-c0'])[1]:
+        errors.append(f'settings not in a row of columns: y {ys}, x {xs}')
+    if setting_columns(longer) != 0:
+        errors.append('settings with a longer text beside them must stay stacked')
+    hd_ = {'boxes': [b('obj-1', 'comment', 'Attributes', [165.0, 178.0, 80.0, 24.0], fontface=1),
+                     b('obj-2', 'flonum', '', [184.0, 210.0, 65.0, 23.0])], 'lines': []}
+    for x in boxes(hd_):
+        x['fontsize'] = 16.0 if x['id'] == 'obj-1' else 13.0
+    heading_in_line(hd_)
+    if rect(boxes(hd_)[0])[0] != 184.0:
+        errors.append(f'heading not in line with its controls: {rect(boxes(hd_)[0])}')
+    nb = {'boxes': [b('obj-1', 'flonum', '', [184.0, 462.0, 65.0, 23.0]), b('obj-2', 'comment', 'x ' * 60, [291.0, 462.0, 425.0, 36.0])], 'lines': []}
+    notes_beside(nb)
+    if rect(boxes(nb)[1])[2] != NOTE_W:
+        errors.append(f'a long comment beside a control must be {NOTE_W} wide: {rect(boxes(nb)[1])}')
+    pw = {'boxes': [b('obj-1', 'newobj', 'tap.x~', [10.0, 10.0, 600.0, 23.0]), b('obj-2', 'comment', 'Try: ' * 80, [10.0, 50.0, 900.0, 51.0])], 'lines': []}
+    w_ = page_width(pw)
+    if w_ != 600.0 or rect(boxes(pw)[1])[2] != 600.0:
+        errors.append(f'the page must be as wide as its controls, the long text wrapped to it: {w_} {rect(boxes(pw)[1])}')
+    row = {'boxes': [b('obj-1', 'newobj', 'tap.x~', [10.0, 10.0, 600.0, 23.0]), b('obj-2', 'comment', 'Try: ' * 80, [10.0, 50.0, 900.0, 36.0]),
+                     b('obj-3', 'message', 'go', [10.0, 92.0, 40.0, 23.0])], 'lines': []}
+    w_ = page_width(row)
+    if w_ != 900.0 or rect(boxes(row)[1])[2] != 900.0:
+        errors.append(f'a long text with boxes right below it keeps its width, the page follows it: {w_} {rect(boxes(row)[1])}')
+    tt = [x for x in boxes(q['patcher']) if x.get('varname') == V['title']]
+    if not tt or rect(tt[0])[2] > 150.0:
+        errors.append(f'the title box must be as wide as its text: {tt and rect(tt[0])}')
+    lb = {'boxes': [{'box': {'id': 'obj-1', 'maxclass': 'message', 'text': 'a', 'patching_rect': [10.0, 10.0, 50.0, 23.0]}},
+                    {'box': {'id': 'obj-2', 'maxclass': 'message', 'text': 'chord', 'patching_rect': [14.0, 60.0, 50.0, 23.0]}},
+                    {'box': {'id': 'obj-3', 'maxclass': 'comment', 'text': 'no arguments', 'patching_rect': [84.0, 60.0, 200.0, 21.0]}}], 'lines': []}
+    line_up(lb)
+    if rect(boxes(lb)[1])[0] != 10.0 or rect(boxes(lb)[2])[0] != 80.0:
+        errors.append(f'a label must move with its box: {rect(boxes(lb)[1])} {rect(boxes(lb)[2])}')
+    # the real tap.jit.motion2 help (a row of 64 narrow boxes) ran away three times (2026-12-22): it must stay on the page
+    mp = os.path.join(ROOT, 'help', 'tap.jit.motion2.maxhelp')
+    if os.path.exists(mp):
+        md = load(mp)
+        if style(md, 'tap.jit.motion2') is not None and any('far off' in x for x in problems(md, 'tap.jit.motion2')):
+            errors.append('tap.jit.motion2 runs off the page')
     # the real old tap.comb~ help (from git) fails
     import subprocess
     old = subprocess.run(['git', '-C', ROOT, 'show', 'a2c5daf:help/tap.comb~.maxhelp'], capture_output=True, text=True)
