@@ -315,6 +315,17 @@ namespace {
 } // namespace
 
 class verb : public object<verb>, public sample_operator<2, 2> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_mix{1.0};
+    double m_gain{1.0};
+    int    m_oversampling{1};
+    double m_lim_threshold{1.0};
+    int    m_lim_lookahead{100};
+    double m_lim_recip{1.0 / 100.0};
+    double m_lim_release{1000.0};
+
     // Declared first so it is initialized before any attribute setter can run during construction.
     // Guards reconfigure_oversampling() from touching cores that aren't built yet; the constructor
     // body flips it true and performs the initial configuration.
@@ -545,12 +556,9 @@ class verb : public object<verb>, public sample_operator<2, 2> {
     };
 
     verb_core m_l, m_r;
-    double    m_mix{1.0};
-    double    m_gain{1.0};
     dc_state  m_dc_l, m_dc_r;
 
     // --- oversampling ---
-    int       m_oversampling{1};
     aa_filter m_up_l, m_up_r;     // anti-imaging lowpass after zero-stuffing (upsample)
     aa_filter m_down_l, m_down_r; // anti-aliasing lowpass before decimation (downsample)
 
@@ -605,10 +613,6 @@ class verb : public object<verb>, public sample_operator<2, 2> {
     // --- stereo look-ahead limiter (exponential recovery), matching tap.limi~ ---
     static constexpr int k_lim_size{256};
 
-    double m_lim_threshold{1.0};
-    int    m_lim_lookahead{100};
-    double m_lim_recip{1.0 / 100.0};
-    double m_lim_release{1000.0};
     double m_lim_recover{0.0};
     double m_lim_buf1[k_lim_size]{};
     double m_lim_buf2[k_lim_size]{};

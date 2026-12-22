@@ -15,6 +15,11 @@
 using namespace c74::min;
 
 class zerox : public object<zerox>, public sample_operator<1, 2> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_rsize{1.0 / 2000.0}; // reciprocal of the default window size
+
   public:
     MIN_DESCRIPTION{"Count zero crossings. Reports the number of zero crossings over a window of "
                     "samples (first outlet), and triggers on each crossing (second outlet)."};
@@ -64,7 +69,6 @@ class zerox : public object<zerox>, public sample_operator<1, 2> {
     long   m_counter{0};
     long   m_location{0};
     double m_final{0.0};
-    double m_rsize{1.0 / 2000.0}; // reciprocal of the default window size
 };
 
 MIN_EXTERNAL(zerox);

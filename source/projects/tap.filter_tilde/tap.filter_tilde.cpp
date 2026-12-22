@@ -28,6 +28,14 @@ using namespace c74::min;
 
 class filter : public object<filter>, public vector_operator<> {
   private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_freq{1000.0};
+    double m_q{0.707};
+    double m_gain{0.0};
+    bool   m_dirty{true};
+
+  private:
     static constexpr double k_twopi{6.28318530717958647692};
 
   public:
@@ -282,10 +290,6 @@ class filter : public object<filter>, public vector_operator<> {
     static double anti_denormal(double x) { return (std::abs(x) < 1e-15) ? 0.0 : x; }
 
     // Cached parameter state (mirrors the attributes so the perform loop reads plain doubles).
-    double m_freq{1000.0};
-    double m_q{0.707};
-    double m_gain{0.0};
-    bool   m_dirty{true};
 
     coeffs m_current; // the live (smoothed) coefficients
     double m_z1{0.0}; // TDF-II state

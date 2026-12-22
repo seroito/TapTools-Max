@@ -12,6 +12,11 @@
 using namespace c74::min;
 
 class counter : public object<counter>, public sample_operator<1, 1> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    long m_stored{0};
+
   public:
     MIN_DESCRIPTION{"Count signal transitions. Advances a count (up or down, with wraparound) "
                     "each time the input goes from zero to non-zero, and outputs it as a signal."};
@@ -73,7 +78,6 @@ class counter : public object<counter>, public sample_operator<1, 1> {
     }
 
   private:
-    long   m_stored{0};
     double m_last{0.0};
 };
 

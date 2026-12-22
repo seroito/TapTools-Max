@@ -32,6 +32,12 @@ class pack : public object<pack> {
   public:
     static constexpr int k_max_items{250};
 
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    std::array<bool, k_max_items> m_triggers{true};
+
+  public:
     MIN_DESCRIPTION{"A better pack object: collect items of any type into a list. The argument sets how "
                     "many, and any inlet can trigger the output."};
     MIN_TAGS{"list processing"};
@@ -112,7 +118,6 @@ class pack : public object<pack> {
   private:
     std::vector<std::unique_ptr<inlet<>>> m_inlets;
     atoms                                 m_items;
-    std::array<bool, k_max_items>         m_triggers{true};
 
     void store(const atoms& args, int an_inlet) {
         const auto index = static_cast<size_t>(an_inlet);

@@ -13,6 +13,11 @@
 using namespace c74::min;
 
 class inquisitor : public object<inquisitor> {
+  private:
+    // Set by the "name" setter, which runs while the object is made: declared before it (check_min_args.py,
+    // 2026-12-22).
+    c74::max::t_object* m_subject{nullptr};
+
   public:
     MIN_DESCRIPTION{"Interrogate another object's attributes. Names a target object by its "
                     "scripting name and reads attribute values (get) or attribute names "
@@ -110,7 +115,6 @@ class inquisitor : public object<inquisitor> {
 
   private:
     static const symbol k_no_name;
-    c74::max::t_object* m_subject{nullptr};
 
     // Locate the subject object in this object's patcher by matching its scripting (var) name.
     void resolve_subject() {

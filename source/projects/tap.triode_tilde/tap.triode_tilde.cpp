@@ -43,6 +43,10 @@ class triode : public object<triode>, public sample_operator<1, 1> {
   private:
     // Constructed before the attributes below so their defaults can forward into it.
     kernel::triode m_stage;
+    // The two corners, declared before their attributes: each setter needs the other corner, and the highpass setter
+    // read the lowpass attribute before it was built (it runs while the object is made; check_min_args.py, 2026-12-22).
+    double m_highpass{20.0};
+    double m_lowpass{12000.0};
 
     static kernel::operating_point op_for(int stage) {
         switch (stage) {
@@ -104,7 +108,8 @@ class triode : public object<triode>, public sample_operator<1, 1> {
 
     attribute<number> highpass{this, "highpass", 20.0, setter{MIN_FUNCTION{
                                    const double v = std::max(0.0, static_cast<double>(args[0]));
-                                   m_stage.set_corners(v, static_cast<double>(lowpass));
+                                   m_highpass     = v;
+                                   m_stage.set_corners(m_highpass, m_lowpass);
                                    return {v};
                                }},
                                description{"Conditioning highpass in Hz — the coupling capacitor and grid leak. "
@@ -112,7 +117,8 @@ class triode : public object<triode>, public sample_operator<1, 1> {
 
     attribute<number> lowpass{this, "lowpass", 12000.0, setter{MIN_FUNCTION{
                                   const double v = std::max(1.0, static_cast<double>(args[0]));
-                                  m_stage.set_corners(static_cast<double>(highpass), v);
+                                  m_lowpass      = v;
+                                  m_stage.set_corners(m_highpass, m_lowpass);
                                   return {v};
                               }},
                               description{"Equalization lowpass in Hz — Miller capacitance and the plate load's "

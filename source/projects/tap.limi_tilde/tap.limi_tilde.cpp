@@ -15,6 +15,17 @@
 using namespace c74::min;
 
 class limi : public object<limi>, public vector_operator<> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_threshold{1.0}; // amplitude (0 dB)
+    double m_preamp{1.0};
+    double m_postamp{1.0};
+    double m_release{1000.0};
+    int    m_lookahead{100};
+    double m_recip{1.0 / 100.0};
+    bool   m_linear{false};
+
   public:
     MIN_DESCRIPTION{"A stereo look-ahead limiter with an integrated DC blocker, pre/post gain, and "
                     "linear or exponential recovery."};
@@ -173,13 +184,6 @@ class limi : public object<limi>, public vector_operator<> {
   private:
     static constexpr int k_max_samples{256};
 
-    double m_threshold{1.0}; // amplitude (0 dB)
-    double m_preamp{1.0};
-    double m_postamp{1.0};
-    double m_release{1000.0};
-    int    m_lookahead{100};
-    double m_recip{1.0 / 100.0};
-    bool   m_linear{false};
     double m_recover{0.0};
 
     double m_buf1[k_max_samples]{};

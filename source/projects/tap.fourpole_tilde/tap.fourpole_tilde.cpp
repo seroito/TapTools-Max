@@ -17,6 +17,12 @@ using namespace c74::min;
 
 class fourpole : public object<fourpole>, public sample_operator<2, 2> {
   private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_frequency{1000.0};
+    double m_q{0.0};
+
+  private:
     struct ladder {
         double in1{0}, in2{0}, in3{0}, in4{0};
         double out1{0}, out2{0}, out3{0}, out4{0};
@@ -65,8 +71,6 @@ class fourpole : public object<fourpole>, public sample_operator<2, 2> {
     samples<2> operator()(sample in_l, sample in_r) { return {tick(m_l, in_l), tick(m_r, in_r)}; }
 
   private:
-    double m_frequency{1000.0};
-    double m_q{0.0};
     double m_f{0.0};  // normalized cutoff coefficient
     double m_fb{0.0}; // resonance feedback amount
     ladder m_l, m_r;

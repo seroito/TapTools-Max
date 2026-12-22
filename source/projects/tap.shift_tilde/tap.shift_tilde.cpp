@@ -29,6 +29,20 @@
 using namespace c74::min;
 
 class shift : public object<shift>, public sample_operator<1, 1> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    struct ramp {
+        double current{0.0};
+        double target{0.0};
+        double inc{0.0};
+        long   remaining{0};
+    };
+
+    double m_smooth_ms{20.0};
+    ramp   m_ratio{1.0, 1.0, 0.0, 0};
+    ramp   m_window{87.0, 87.0, 0.0, 0};
+
   public:
     MIN_DESCRIPTION{"A delay-line pitch shifter. A phasor sweeps two windowed delay taps across "
                     "the recent input to transpose it by the given ratio. The two grain "
@@ -141,19 +155,9 @@ class shift : public object<shift>, public sample_operator<1, 1> {
     static constexpr double k_c_buffersize_ms{200.0};
     static constexpr double k_c_base_delay{3.0}; // headroom so Hermite never reads the write point
 
-    struct ramp {
-        double current{0.0};
-        double target{0.0};
-        double inc{0.0};
-        long   remaining{0};
-    };
-
     std::vector<double> m_buffer;
     long                m_write{0};
     double              m_phase{0.0};
-    double              m_smooth_ms{20.0};
-    ramp                m_ratio{1.0, 1.0, 0.0, 0};
-    ramp                m_window{87.0, 87.0, 0.0, 0};
 
     void set_ramp(ramp& r, double target) {
         const long n = static_cast<long>(m_smooth_ms * 0.001 * samplerate());

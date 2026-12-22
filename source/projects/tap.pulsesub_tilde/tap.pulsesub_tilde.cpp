@@ -21,6 +21,15 @@ using namespace c74::min;
 
 class pulsesub : public object<pulsesub>, public sample_operator<1, 1> {
   private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    double m_attack_ms{50.0};
+    double m_decay_ms{100.0};
+    double m_release_ms{500.0};
+    double m_sustain_amp{0.5011872336272722}; // -6 dB
+    int    m_mode{mode_linear};
+
+  private:
     static constexpr double k_noise_floor{-120.0};
 
     enum eg_state { eg_inactive = 0, eg_attack, eg_decay, eg_sustain, eg_release };
@@ -123,11 +132,6 @@ class pulsesub : public object<pulsesub>, public sample_operator<1, 1> {
   private:
     double m_phase{0.0};
 
-    double m_attack_ms{50.0};
-    double m_decay_ms{100.0};
-    double m_release_ms{500.0};
-    double m_sustain_amp{0.5011872336272722}; // -6 dB
-
     double m_attack_step{0.0};
     double m_decay_step{0.0};
     double m_release_step{0.0};
@@ -138,7 +142,6 @@ class pulsesub : public object<pulsesub>, public sample_operator<1, 1> {
     double m_output{0.0};
     double m_output_db{k_noise_floor};
     int    m_state{eg_inactive};
-    int    m_mode{mode_linear};
 
     static double decibels_to_gain(double db) { return std::pow(10.0, db * 0.05); }
 

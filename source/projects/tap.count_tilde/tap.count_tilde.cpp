@@ -13,6 +13,11 @@
 using namespace c74::min;
 
 class count : public object<count>, public sample_operator<1, 1> {
+  private:
+    // State the attribute setters below write: declared before them, since their setters run while the object
+    // is made and C++ builds the members in this order (check_min_args.py, 2026-12-22).
+    bool m_active{true};
+
   public:
     MIN_DESCRIPTION{"Count samples while the input signal is non-zero. The count pauses while the "
                     "input is zero and restarts when it becomes non-zero again."};
@@ -85,7 +90,6 @@ class count : public object<count>, public sample_operator<1, 1> {
 
   private:
     long m_value{0};
-    bool m_active{true};
 };
 
 MIN_EXTERNAL(count);
