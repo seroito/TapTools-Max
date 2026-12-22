@@ -32,6 +32,7 @@ CHECKS = [
     ['check_media_refs.py', '--paths-only', 'patchers'],
     ['check_links.py', 'help', 'docs', 'patchers'],
     ['fix_help_contrast.py', 'help', 'patchers', 'runtime-tests/patchers'],    # text readable in every Max 9 theme
+    ['help_fixes.py', 'help', 'patchers'],                          # no tap.help.dac~ (a 2nd dac~), pulses that stop
     ['check_java.py'],                                              # Java classes: tests, made from their source
     ['check_jsui.py'],                                              # the jsui scripts, run without Max
     ['check_workflow.py', '.github/workflows/build.yml', '.github/workflows/fork-checks.yml', '.github/workflows/style.yml'],
