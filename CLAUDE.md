@@ -202,7 +202,8 @@ here. All TapTools work for them happens in this repository.
      otherwise the changes stay in the working tree, which survives a reboot, and "State now" names them. A push stops a running build.
   5. List running CI runs and background tasks (a reboot ends the local ones; start no long ones now, wait for none) and packages the user
      still needs. Move what is needed out of the scratchpad.
-  6. Print the content of `notes/restart-prompt.md`, ready to paste.
+  6. Put the whole content of `notes/restart-prompt.md` into the reply text itself, in a fenced code block, ready to paste. Never only
+     through a tool (`cat`, Read): tool output is not shown to the user (the prompt was missed twice, 2026-12-22).
 - **"save state"**: steps 1-3 only, nothing printed. Claude also does it on its own when the conversation gets long or before a risky step.
 - **Package layout** (beyond upstream): abstractions in `patchers/`, old-name mappings in
   `init/taptools-objectmappings.txt`, Java classes for `mxj` in `java-classes/`, `js`/`jsui` scripts in
@@ -236,10 +237,10 @@ here. All TapTools work for them happens in this repository.
 - **Test case workbook = the centre of the user tests** (2026-12-17, as for Jamoma057 and LitterPower): `build/local/testcases/test-cases-taptools.ods`
   (gitignored, never commit: tester names). One row per behaviour, one build number (CI run) per row; a retest replaces the older row. TU = the user's
   findings, T1 = test 1, BL = backlog. The user fills Actual result, Status, Test date; the .ods is then the master: change it only after the user has
-  saved and closed it, with `make_test_cases.py --merge BACKUP.ods` beside it (its `CURRENT` = the run to test), then the four checks below. Layout
+  saved and closed it: copy it into `old/`, remove it (the tool refuses to overwrite), `make_test_cases.py --merge old/COPY.ods` beside it (its `CURRENT` = the run to test), then the four checks below. Layout
   as in the user's other projects (user, 2026-12-17), the Jamoma057 workbook is the model: first row and first two columns fixed, the same columns,
   widths, colours, dropdowns and Overview sheet; about 10 empty TU rows; a retest goes into the Notes of the same row. Checks after every rebuild:
-  `check_clean.py OLD NEW`, `check_layout.py FILE JAMOMA_FILE` (same layout), `check_rows.py FILE` (no text cut off; if one is, shorten the text),
+  `check_clean.py OLD NEW`, `check_layout.py FILE JAMOMA_FILE` (same layout; JAMOMA_FILE = JamomaCore's `build/local/testcases/test-cases-jamoma057.ods`, not a backup there), `check_rows.py FILE` (no text cut off; if one is, shorten the text),
   all beside the workbook, and JamomaCore's `port-tools/check_view.py FILE` (fixed panes). New things to test go into the table; REVIVAL §10.2 is the short list behind it.
 - **Java classes** (mxj): source in `source/java/` (tests and stand-ins for Max's max.jar beside it), compiled for Java 8 into
   `java-classes/`. After a change `python3 scripts/check_java.py --write`, then without `--write`. tap_xml_sax has no source.

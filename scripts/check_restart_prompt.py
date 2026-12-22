@@ -14,6 +14,8 @@ Reported (exit status 1):
 - a named file in scripts/ or notes/ that does not exist, or a named Python script that does not compile;
 - a local absolute path (/home/, /media/, /mnt/, a drive letter): only the placeholders <DATA>, <WINDOWS>,
   <user> belong here (no private data in the repository).
+- "prepare for restart" named without saying that the prompt goes into the reply text (here and in the
+  repository's CLAUDE.md): tool output (cat, Read) is not shown to the user, who missed the prompt twice (2026-12-22).
 --self-test runs the check on broken examples and fails if any of them passes (the counter-test, also in CI).
 """
 import os
@@ -24,6 +26,7 @@ import tempfile
 MAX_STATE_LINES = 12
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 START, END = '<!-- STATE NOW', '<!-- /STATE NOW -->'
+REPLY = re.compile(r'reply\s+text', re.I)
 LOCAL_PATH = re.compile(r'(?<![\w<])(/home/|/media/|/mnt/|/Users/(?!<user>)|\b[A-Za-z]:[\\/])')
 
 
@@ -58,6 +61,15 @@ def check(text, repo=REPO):
                     compile(f.read(), path, 'exec')
             except (SyntaxError, ValueError) as e:
                 problems.append(f'{prefix}{name}: does not compile: {e}')
+    if 'prepare for restart' in text and not REPLY.search(text):
+        problems.append('"prepare for restart" without "reply text": the prompt must be put into the reply itself, '
+                        'tool output is not shown to the user')
+    claude = os.path.join(repo, 'CLAUDE.md')
+    if os.path.isfile(claude):
+        with open(claude, encoding='utf-8') as f:
+            c = f.read()
+        if 'restart-prompt.md' in c and not REPLY.search(c):
+            problems.append('CLAUDE.md: the restart steps do not say that the prompt goes into the reply text')
     for n, line in enumerate(text.splitlines(), 1):
         if LOCAL_PATH.search(line):
             problems.append(f'line {n}: local absolute path (use <DATA>, <WINDOWS>, <user>): {line.strip()[:80]}')
@@ -66,7 +78,8 @@ def check(text, repo=REPO):
 
 def self_test():
     good = (f'x\n{START} note -->\nState now (2026-12-11):\n- Waiting for: test.\n{END}\n'
-            'Run `scripts/run_checks.py` and read CLAUDE.md.\n')
+            'Run `scripts/run_checks.py` and read CLAUDE.md.\n'
+            'On "prepare for restart" put this prompt into your reply text.\n')
     bad = {
         'no block': good.replace(START, '<!-- other').replace(END, ''),
         'two blocks': good + f'{START} -->\nState now (2026-12-12):\n{END}\n',
@@ -76,6 +89,7 @@ def self_test():
         'missing note': good + 'See notes/no-such-note.md.\n',
         'local path': good + 'Open /media/someone/disk/x.\n',
         'drive letter': good + 'Open D:\\DEV\\x.\n',
+        'printed by a tool only': good.replace('put this prompt into your reply text', 'print this prompt'),
     }
     failed = 0
     if check(good):
@@ -88,11 +102,16 @@ def self_test():
         if not check('`scripts/broken.py`', repo=tmp):
             failed += 1
             print('self-test: a script that does not compile passes')
+        with open(os.path.join(tmp, 'CLAUDE.md'), 'w') as f:
+            f.write('6. Print the content of `notes/restart-prompt.md`, ready to paste.\n')
+        if not any(p.startswith('CLAUDE.md') for p in check(good, repo=tmp)):
+            failed += 1
+            print('self-test: a CLAUDE.md that only prints the prompt passes')
     for name, text in bad.items():
         if not check(text):
             failed += 1
             print(f'self-test: "{name}" passes')
-    print(f'self-test: {len(bad) + 2} examples, {failed} wrong')
+    print(f'self-test: {len(bad) + 3} examples, {failed} wrong')
     return 1 if failed else 0
 
 
