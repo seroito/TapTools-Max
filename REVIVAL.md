@@ -2050,6 +2050,36 @@ The help patchers and reference pages are the old ones from the history; links t
     still come out poor (e.g. tap.limi~, tap.adsrui: labels pulled from their boxes): they need a hand layout or the user's example.
   - Prototype 4 = build/local/help-prototype-4/ (a whole help folder): the user's 5 and the 4 approved prototype-3 helps with only the
     gain changed (CRLF kept), all others from the tool; contrast 0, structure 0, help_style 1 (the user's own vca~ window size).
+- **Found in the user's test of prototype 4 (2026-12-22):**
+  - **tap.help.dac~ removed** (user's decision after the analysis): the abstraction recreated on 2026-06-18 (see section 9) held its
+    own dac~ fed straight from its inlets, so 11 helps sent the sound out a second time at full level, past the live.gain~ (tap.convolve~:
+    live.gain~ at -48 dB, still loud); its live.meter~ had no orientation (vertical meters 11 px high) and the bpatcher showed its inlets
+    and cords. live.gain~ + ezdac~ do all it did. In the 11 helps whatever fed its inlet k now goes to where its outlet k went
+    (tap.dcblock~: nothing fed it, its ezdac~ only switches audio on for the scopes); the file is gone; check_package.py reports a help
+    that still names it ("no such file"), help_fixes.py too.
+  - **tap.comb~'s "p noise-pulse" could stay on** (also in the legacy help): metro -> toggle -> "trigger $1" -> tap.adsr~ @sustain 0
+    (dB, so full level). Switching off left the toggle where it was: at 1 the noise went on for ever. Now [sel 0] -> [0( sets the toggle
+    to 0 when the metro is switched off (sel lies right of the metro: Max sends to it first).
+  - Both as `scripts/help_fixes.py` (check, `--write` keeps each file's JSON layout: Max's own via check_fonts.py, or the one of an earlier
+    script; `--self-test` fails on the old state), in run_checks.py. Applied to help/, prototype 4 and the user's round-4 files
+    (build/local/help-user/round4/: convolve~, comb~ re-laid out by the user, tapecho~ with small design changes); help/tap.convolve~ got
+    Max's own layout once (no writer reproduced it), its boxes otherwise unchanged.
+  - **tap.tapecho~ (user's round 4): one attrui showed drive instead of darken** (two drive controls, no darken: a click in its
+    menu). Set back to darken; help_fixes.py reports two attrui for one attribute of one object (check only).
+- **The user's later layout decisions as rules for all helps** (user's wish 2026-12-22, from rounds 2-4) in help_style.py, each with a
+  self-test that fails without it: the page as wide as its controls and objects (at least 500 px), long texts wrap to it (tapecho~);
+  title and digest boxes as wide as their text (convolve~); stacks of short-label / number box / "NAME $1" settings into one object
+  become columns side by side in a row, but not where a longer text explains a setting (convolve~ vs comb~); headings ("Attributes")
+  in line with their controls (comb~); a comment beside a control at most 350 px wide (comb~); a label beside a box moves with it
+  when line_up() aligns the box (found by help_review: tap.harmony~'s "chord" moved, its text stayed). Not as rules: big sliders for
+  main inputs, which text belongs to which control, where free space is.
+  `scripts/help_review.py ORIGINALS STYLED`: which restyled helps need a look (labels pulled from their box, cords across boxes).
+  The user's hand-made helps (10: round 3 harmony~, reel~, scrub~, vca~; round 4 convolve~, comb~, tapecho~; prototype 3
+  colorspace, 303~, filterbank~) are never re-laid out (help_style leaves a styled help alone).
+  Found while making them: tap.jit.motion2 (64 narrow boxes) ran off to x 6600 when fit_text()/open_up() ran again after a text grew;
+  page_width and the comment rules now set the heights themselves and skip a change that would overlap a box (self-test on the real file).
+  Prototype 5 (`build/local/help-prototype-5/`, the whole help folder): 130 helps; help_review: 65 clean, 63 to look at (worst
+  gardener, 808, filecontainer, keyboardui, limi~, waveformui). The column rule did not fire on the originals (labels ~46 px above).
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 
