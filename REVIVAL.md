@@ -2003,6 +2003,53 @@ The help patchers and reference pages are the old ones from the history; links t
   c74_min_impl.h (the last outlet named "dumpout" is stored, OBJ_FLAG_REF; Jitter objects never reach create_outlets()); test and
   marker TAP_MIN_DUMPOUT in tap.verb_tilde_test.cpp, fails with Min's own header. tap.harmony~: its kernel makes the fifth (measured,
   build/local/help-user/harm.cpp), but the user hears no useful harmony with saw or voice: open.
+- **Found in the user's test 2026-12-22 (T1-03, prototype 3):**
+  - **tap.tapecho~ echo never stopped** (T1-03 failed: "never stops and gets deeper and louder"). Every active head feeds back at its
+    level, so the four default heads at level 1 returned regen x 4 per pass: upstream's default 0.35 gave 1.4 (measured with the kernel:
+    one click, rms 0.10 after 2 s, 0.69 after 20 s and staying); the limit is regen 0.25. At drive 0 it was worse: the kernel's cap of
+    1.0 holds for one head only, four heads grew without bound (regen 1.0: beyond 1e50 in 20 s). Fixed in the wrapper only (the kernel
+    is upstream's): default regen 0.2 (dies away: 0.003 after 4 s), and at drive 0 the kernel gets at most 1 / the sum of the active head
+    levels (the attribute keeps its value). Two tests in tap.tapecho_tilde_test.cpp, failing on the old wrapper (3 of 9). The help had
+    @regen 0.5 and a "regen 0.5" preset (gain 2): now 0.2; texts in source, page and help say where it self-oscillates. tap.discreet~ has
+    one head: not affected.
+  - **The user's layout as rules in help_style.py** (from the three helps the user saved in Max 9, build/local/help-user/): no cord runs
+    upward into the box it feeds (the user's files: 0; prototype 2: 9; all 130 helps with the old tool: 166). `flow_down()` moves an
+    object below its senders with what it feeds and the comments beside it; a wide text a moved box jumped over (tap.scrub~'s "Try:")
+    goes below it again; `close_gaps()` closes empty bands (a box moved once per sender). Found on the way, each with a self-test that
+    fails without its fix: open_up() moved the left box with the right one when both had the same x (runaway to x 368949,
+    tap.chime.voices~); fit_text() widened boxes the author had wrapped on purpose (tap.jit.motion2's row of 33 narrow boxes, then
+    pushed to x 6700). Checks: "cords run upward", "boxes far off the page".
+  - **patcher_design.py did not see Max 9's own gradient panels** (mode 1, grad1/grad2, no bgfillcolor): every header text of the
+    user's saved helps counted as on the theme background. Fixed with a self-test (fails without). Not for autohelp's own header panel (`autohelp_*`): autohelp repaints it in the theme's colours when the help opens (screenshot 2026-12-20: blue-grey, white text, where the file says light green); counting it gave 181 false contrast findings in the current helps. Shared tool: copies in JamomaCore,
+    ag.granular, oldbus to update in their own sessions.
+  - Prototype 3 in build/local/help-prototype-3/ (prototype 2 stays for comparison): the user's three files unchanged except the
+    showdoc link (and tapecho~'s regen 0.2 with its two texts); CRLF kept (a first copy lost it; fix_help_contrast --write must not
+    touch the user's files: it rewrites the whole file in its own layout).
+- **Found in the user's test of prototype 3 (2026-12-22, second part):**
+  - **tap.convolve~ crashed Max 9 when its help opened** (two crash dumps: access violation in Max.exe `qelem_set`, called from
+    tap.convolve~.mxe64). The `normalize` setter runs while the object is made (Min calls every setter with its default in the
+    attribute's constructor) and called `m_rebuild.set()`, but the `queue<> m_rebuild` was declared further down, so it did not exist yet.
+    Fixed by declaring the state the setters use before the attributes. New tap.convolve_tilde_test.cpp (stand-ins for the buffer~ API;
+    on Linux qelem_set counts calls on queues never made): fails on the old source.
+  - **Searched everywhere** (check_min_args.py, new rule: an attribute<> whose braces use a member declared after it): 50 places in 14
+    objects. Real: tap.triode~ (highpass/lowpass setters called the stage with members not yet made; now own members). The others wrote
+    plain values that the later member initializer overwrote; their members were moved above the attributes. Proof that nothing
+    changed: every moved member of a new object printed and compared with its old initializer (equal in all 11 objects with tests;
+    tap.inquisitor by reading: nullptr either way). Two moves first did not compile (shift~ nested type, pack constant): an ad-hoc test
+    run then ran the OLD test programs and said "passed"; run_checks.py stops at a failed build.
+  - **tap.comb~: ms read as seconds** (found by that proof): `feedback_to_decay()` multiplied by the delay in ms, `decay_to_feedback()`
+    reads seconds; so "feedback 0.9" followed by a delay change set the coefficient to 0.9999 (55 minutes of ringing instead of 1.6 s).
+    Same code in ttblue (legacy tt_audio_base.h) and JamomaCore's TTAudioObject; JamomaMax3 has no comb. Fixed (seconds, as the
+    reference page says); a new object is unchanged (feedback 0.9, no coupling until feedback or decay is sent). Test fails on the old source.
+  - **Help rules from the user's edits** (round 3: harmony~, reel~, scrub~, tapecho~, vca~ in build/local/help-user/round3/):
+    live.gain~ starts at -24 dB (user's wish; checked); object and message boxes as wide as their text, a column of 3 or more of one width
+    stays (tapecho~), one-line comments no wider than their text (the tool's width for scrub~'s "position ..." is 213, the user's 214);
+    an object box whose text is a UI class (ezdac~, scope~) becomes that UI object at Max's size: as a 23 px text box it put See Also
+    behind the dac (vca~). Self-tests for each, each fails without its rule. Not automatic (yet): the user's arrangement of controls
+    (big sliders for the main inlets, controls left beside the object, comments next to their control); 12 crowded old helps
+    still come out poor (e.g. tap.limi~, tap.adsrui: labels pulled from their boxes): they need a hand layout or the user's example.
+  - Prototype 4 = build/local/help-prototype-4/ (a whole help folder): the user's 5 and the 4 approved prototype-3 helps with only the
+    gain changed (CRLF kept), all others from the tool; contrast 0, structure 0, help_style 1 (the user's own vca~ window size).
 
 ### 10.2 To test in Max 9 (Windows first, then macOS)
 

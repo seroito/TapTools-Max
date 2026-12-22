@@ -244,6 +244,11 @@ def painter(box, style, th):
     """The colour (RGBA) a box paints behind boxes drawn over it, or None."""
     c = box.get('maxclass')
     if c == 'panel':
+        # a gradient as Max 9 saves it: mode 1 with grad1/grad2, no bgfillcolor (TapTools-Max helps saved by the user, 2026-12-22).
+        # Not autohelp's own header panel: autohelp paints it in the theme's colours when the help opens (TapTools-Max
+        # screenshot 2026-12-20: blue-grey with white text where the file says light green)
+        if box.get('mode') == 1 and color(box.get('grad1')) and not str(box.get('varname', '')).startswith('autohelp_'):
+            return color(box.get('grad1'))
         return own_fill(box, ('bgfillcolor', 'bgcolor'), style) or th['live_control_bg'] + [1.0]
     if c == 'jcom.ui':
         return color(box.get('bgcolor')) or UI_DEFAULT
@@ -969,6 +974,16 @@ def self_test():
         return text_colours(patcher, [box], 0, None, th[theme], 'patching')
 
     lime = [0.67, 0.88, 0.17, 1.0]
+    # a gradient panel as Max 9 saves it (mode 1, grad1/grad2, no bgfillcolor) is the background of a text on it
+    green = [0.88, 0.98, 0.78, 1.0]
+    grad = {'maxclass': 'panel', 'mode': 1, 'grad1': green, 'grad2': [0.9, 0.9, 0.9, 1.0], 'angle': 270.0,
+            'background': 1, 'patching_rect': [0.0, 0.0, 300.0, 100.0]}
+    on = {'maxclass': 'comment', 'text': 'tap.x~', 'textcolor': [0.0, 0.0, 0.0, 1.0], 'patching_rect': [10.0, 10.0, 100.0, 21.0]}
+    expect('a Max 9 gradient panel paints', painter(grad, None, th['dark-lazurite']) == green)
+    expect('autohelp repaints its own header panel', painter(dict(grad, varname='autohelp_top_panel'), None,
+                                                             th['dark-lazurite']) != green)
+    gp = text_colours({}, [on, grad], 0, None, th['dark-lazurite'], 'patching')
+    expect('black text on a Max 9 gradient panel', all(bg == green[:3] for _, bg, _ in gp))
     # counter-test of the first draft's mistake: "color" of an object box is its outline, not its text
     p = pairs({'maxclass': 'newobj', 'text': 'sel 0', 'color': lime})
     expect('newobj color is not text', all(fg != lime[:3] for fg, _, _ in p) and all(t for _, _, t in p))
